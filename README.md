@@ -3,6 +3,8 @@
 **Author:** Alexander Stephen Donahue ([ORCID: 0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648))
 **Affiliation:** Independent Researcher, Spokane, Washington, USA
 **Contact:** `0_0@0thernes.art` · [https://github.com/0thernes](https://github.com/0thernes)
+**Zenodo Preprint DOI:** [10.5281/zenodo.25276688](https://doi.org/10.5281/zenodo.25276688) (Concept DOI: `10.5281/zenodo.25276687`)
+**Software Heritage SWHID:** `swh:1:snp:42f0ff876c6645c061a14cb857a3bedb36a12d73`
 **Status:** Unrefereed research preprint (not peer reviewed). Erdős Problem #142 remains open.
 
 ## Headline Breakthroughs

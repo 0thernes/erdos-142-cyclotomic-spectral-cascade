@@ -13,7 +13,7 @@ Status: Unrefereed research preprint (not peer reviewed). Erdos Problem #142 rem
    - 23/23 Tier-4 (k=10..16) and Tier-5 (k=17..32) upper bounds certified via 18-term exact atanh
    - Headline records: C_14 < 6.110737, C_15 < 5.661571, C_16 < 5.469280 (-51.66% vs OB),
      C_17 < 12.809294, C_26..31 < 10.419738 (-47.90% vs OB), C_32 < 9.837145 < 10 (-50.81% vs OB)
-   - witness_sha256 = e21f5a3d6bf3d32598a082f7832908e65a833da4febd4da9f1d442a8e2d7770c
+   - witness_sha256 = f33b97029690972380ecc2cc367f0d59c76f04683df84c493340e77c16ceb537
    - Adversarial negative controls: 6/6 REJECTED.
 
 2. ZERO-SHARED-CODE BLIND INDEPENDENT VERIFIER (verify_independent.py --controls):
@@ -78,3 +78,7 @@ Status: Unrefereed research preprint (not peer reviewed). Erdos Problem #142 rem
 4. FROZEN MANUSCRIPT & RELEASE TARBALL:
    - paper/main.pdf (9 pages, 0 TeX warnings): sha256 = 85d695cf22a333e4750a59fd0a02e0744ef819dc91697cb585c54081b8893c3e
    - dist/arxiv_submission.tar.gz (clean-room compile PASS, 0 warnings): sha256 = 0c3afd22fdf0620801da89355306c10939e3ce8aa09965ab20a681c73acfb053
+
+5. ARCHIVAL IDENTIFIERS:
+   - Zenodo Preprint DOI: 10.5281/zenodo.25276688 (Concept DOI: 10.5281/zenodo.25276687)
+   - Software Heritage SWHID: swh:1:snp:42f0ff876c6645c061a14cb857a3bedb36a12d73

@@ -9,6 +9,8 @@ authors:
     orcid: "https://orcid.org/0009-0006-8168-9648"
     affiliation: "Independent Researcher, Spokane, Washington, USA"
     email: "0_0@0thernes.art"
+doi: "10.5281/zenodo.25276688"
+url: "https://zenodo.org/records/25276688"
 repository-code: "https://github.com/0thernes/erdos-142-cyclotomic-spectral-cascade"
 license: "Apache-2.0"
 keywords:
