@@ -1,0 +1,49 @@
+name: Verify Cyclotomic L1 Spectral Cascade
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-python-and-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Primary Zero-Float Verifier (+ 6 Controls)
+        run: python3 verify.py --controls
+
+      - name: Run Blind Independent Zero-Float Verifier (+ 6 Controls)
+        run: python3 verify_independent.py --controls
+
+      - name: Install elan and Lean 4.35.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Build Zero-Mathlib Lean 4.35.0 Suite
+        working-directory: lean
+        run: |
+          lean --version
+          lake build
+
+      - name: Strict Axiom Audit (-DwarningAsError=true)
+        working-directory: lean
+        run: |
+          lake env lean -DwarningAsError=true VerifyAxioms.lean
+
+      - name: Verify Zero sorry in Solution / CyclotomicCascade / NonVacuity / AdversarialTests
+        working-directory: lean
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide)\b' CyclotomicCascade Solution.lean PalomarSolution.lean NonVacuity.lean AdversarialTests.lean
+
+      - name: Verify SHA-256 Checksums
+        run: sha256sum -c CHECKSUMS.sha256

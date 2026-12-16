@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this preprint, witness artifact, or Lean 4 formalization, please cite it as below."
+title: "The Cyclotomic L^1 Spectral Cascade for Rankin-Type Progression-Free Lower Bounds on Erdős Problem #142"
+version: "1.0.0"
+date-released: "2026-12-16"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-cyclotomic-spectral-cascade"
+license: "Apache-2.0"
+keywords:
+  - "Erdős Problem #142"
+  - "arithmetic progressions"
+  - "Rankin construction"
+  - "cyclotomic polynomials"
+  - "Lean 4"
+  - "formal verification"

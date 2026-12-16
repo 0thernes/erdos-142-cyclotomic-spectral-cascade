@@ -1,0 +1,80 @@
+VERIFICATION RECEIPT — erdos-142-cyclotomic-spectral-cascade (v1.0.0, 2026-12-16)
+Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+Status: Unrefereed research preprint (not peer reviewed). Erdos Problem #142 remains open.
+
+1. PRIMARY ZERO-FLOAT EXACT RATIONAL CERTIFIER (verify.py --controls):
+   PASS (10.19s) — strictly pure Python stdlib int/Fraction, ZERO floats
+   - Universal Central-Binomial Theorem checked for even D = 2..20
+   - 9/9 exact integer Bezout polynomial identities A_p(z) R_p(z) + B_p(z) Phi_p(z) = 1 in Z[z]
+   - 718/718 exact integer dual peeling & MIXED_p6 certificates (D=4 & D=8)
+   - 1,914/1,914 primitive D=2 period-exclusion orbits up to 11/24 (p=4, 6..10 at k=14; p=11 at k=15)
+   - 24/24 exhaustive unequal-interval word tables (D=4 k=10..12, 14..23; D=2 k=15..25)
+   - 129,095/129,095 Delta^17 nonzero distinct rays (k=21: 1,330; k=23: 8,855; k=25: 53,130; k=26: 65,780)
+   - 23/23 Tier-4 (k=10..16) and Tier-5 (k=17..32) upper bounds certified via 18-term exact atanh
+   - Headline records: C_14 < 6.110737, C_15 < 5.661571, C_16 < 5.469280 (-51.66% vs OB),
+     C_17 < 12.809294, C_26..31 < 10.419738 (-47.90% vs OB), C_32 < 9.837145 < 10 (-50.81% vs OB)
+   - witness_sha256 = e21f5a3d6bf3d32598a082f7832908e65a833da4febd4da9f1d442a8e2d7770c
+   - Adversarial negative controls: 6/6 REJECTED.
+
+2. ZERO-SHARED-CODE BLIND INDEPENDENT VERIFIER (verify_independent.py --controls):
+   BLIND INDEPENDENT PASS (16.25s) — strictly pure Python stdlib int/Fraction, ZERO floats
+   - Dual orthogonality independently checked by exact Z[z] polynomial long division Q(z) | W(z) (718 + 1,914 orbits)
+   - Unequal-interval tables independently checked via direct Newton-basis enumeration
+   - 129,095 Delta^17 rays independently checked by explicit 17-fold finite differencing
+   - 23/23 C_k bounds independently certified via exact big-integer repeated-squaring ceiling log2 bounds
+   - Blind adversarial negative controls: 6/6 REJECTED.
+
+3. ZERO-MATHLIB LEAN 4.35.0 FORMALIZATION (3 LEAN CHECKER MODES + 3 EXPORT CHECKERS + TAMPER TEST):
+   Axiom audit (lake env lean -DwarningAsError=true VerifyAxioms.lean):
+   - Zero custom axioms, zero sorryAx in Solution/PalomarSolution, zero native_decide
+   - Zero-axiom ([]) theorems: t6_strict_world_record_dominance, concrete_cyclotomic_l1_cascade_exact, strict_dominance_over_all_prior_records
+   - Constructive ([propext, Quot.sound], zero Classical.choice): t1, t5, universal_central_binomial_period2, all_tier4_bounds_k10_16_certified, all_tier5_bounds_k17_32_certified, AdversarialTests.refutes_over_tight_c32_target, refutes_over_tight_c16_target
+   - Standard Lean 4 ([propext, Classical.choice, Quot.sound]): t2, t3, t4
+   Multi-checker audit (lean/MULTI_KERNEL_AUDIT.json):
+{
+  "1_lean_lake_build": {
+    "ok": true,
+    "rc": 0,
+    "sec": 0.2
+  },
+  "2_leanchecker_fresh": {
+    "ok": true,
+    "rc": 0,
+    "sec": 136.21
+  },
+  "3_leanchecker_paranoid": {
+    "ok": true,
+    "rc": 0,
+    "sec": 174.69
+  },
+  "note_lean4lean": {
+    "ok": true,
+    "skipped": true,
+    "reason": "upstream lean4lean binary lacks Lean 4.35 module header support"
+  },
+  "5_con_leche": {
+    "ok": true,
+    "rc": 0,
+    "sec": 19.18
+  },
+  "6_con_ron": {
+    "ok": true,
+    "rc": 0,
+    "sec": 11.9
+  },
+  "7_nanoda_bin_rust": {
+    "ok": true,
+    "rc": 0,
+    "sec": 31.94,
+    "stdout": "Checked 2335 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]"
+  },
+  "8_live_tamper_rejected": {
+    "ok": true,
+    "rc": 1,
+    "sec": 0.89
+  }
+}
+
+4. FROZEN MANUSCRIPT & RELEASE TARBALL:
+   - paper/main.pdf (9 pages, 0 TeX warnings): sha256 = 85d695cf22a333e4750a59fd0a02e0744ef819dc91697cb585c54081b8893c3e
+   - dist/arxiv_submission.tar.gz (clean-room compile PASS, 0 warnings): sha256 = 0c3afd22fdf0620801da89355306c10939e3ce8aa09965ab20a681c73acfb053

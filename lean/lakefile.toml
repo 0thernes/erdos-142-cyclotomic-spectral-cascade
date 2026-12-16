@@ -1,0 +1,31 @@
+name = "cyclotomic_spectral_cascade"
+version = "1.0.0"
+defaultTargets = ["CyclotomicCascade", "Solution", "PalomarSolution", "NonVacuity", "AdversarialTests", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "CyclotomicCascade"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "PalomarChallenge"
+
+[[lean_lib]]
+name = "PalomarSolution"
+
+[[lean_lib]]
+name = "NonVacuity"
+
+[[lean_lib]]
+name = "AdversarialTests"
+
+[[lean_lib]]
+name = "VerifyAxioms"

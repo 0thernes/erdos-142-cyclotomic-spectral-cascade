@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "CyclotomicCascade.Palomar.target_universal_central_binomial_and_cascade",
+    "CyclotomicCascade.Palomar.target_bezout_splitting_dual_and_m144",
+    "CyclotomicCascade.Palomar.target_all_718_peeling_and_mixed_duals",
+    "CyclotomicCascade.Palomar.target_unequal_intervals_and_gamma_d16",
+    "CyclotomicCascade.Palomar.target_headline_tier4_tier5_rational_bounds",
+    "CyclotomicCascade.Palomar.target_strict_world_record_dominance"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

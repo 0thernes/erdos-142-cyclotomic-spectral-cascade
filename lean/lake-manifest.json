@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "cyclotomic_spectral_cascade",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

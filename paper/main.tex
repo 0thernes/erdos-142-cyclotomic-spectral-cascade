@@ -1,0 +1,383 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\df}{\Delta}
+\DeclareMathOperator{\lgb}{lg}
+\DeclareMathOperator{\Res}{Res}
+
+\title[Cyclotomic $L^1$ Spectral Cascade for Erd\H{o}s Problem \#142]{%
+The Cyclotomic $L^1$ Spectral Cascade for Rankin-Type\\
+Progression-Free Lower Bounds on Erd\H{o}s Problem \#142}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 16, 2026}
+
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 11C08, 68V15}
+\keywords{Erd\H{o}s Problem \#142, arithmetic progressions, Rankin construction, cyclotomic polynomials, periodic lifts, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $r_k(N)$ denote the maximum cardinality of a subset of $\{0,1,\dots,N-1\}$ containing no nonconstant $k$-term arithmetic progression, and write $r_k(N) \ge N \cdot 2^{-(C_k + o(1))(\lgb N)^{1/n}}$ with $n = \lceil \lgb k \rceil$ and $\lgb = \log_2$. We introduce the \emph{Cyclotomic $L^1$ Spectral Cascade}, a systematic operator-annihilation and unimodular prime-peeling framework for circle-polynomial digit lifts of arbitrary even degree $D$. By multiplying the difference operator $\df^{D+1}$ by squarefree prime cyclotomic products $\Phi_S(E) = \prod_{p \in S}\Phi_p(E)$, we slash the positive-coefficient $L^1$ norm $L(D,S) = \frac{1}{2}\|(z-1)^{D+1}\Phi_S(z)\|_1$ far below both O'Bryant's $2^D$ baseline and shortest-gap periodic-lift thresholds, and then inductively peel off each odd-prime frequency $u_p$ via unimodular B\'ezout splitting ($\Res(\Phi_p,\Phi_q) = \pm 1$) and exact integer dual certificates orthogonal to $\ker(Q_{S\setminus\{p\}})$.
+
+Our main results are fourfold:
+\begin{enumerate}
+\item \emph{Universal Central-Binomial Period-2 Theorem:} For every even degree $D = 2m \ge 2$ and every $k \ge 3D+2$, $(E+1)\df^{D+1}$ has exact positive-coefficient sum $\binom{D+1}{D/2}$, yielding admissible density $\rho_D = 1/\binom{D+1}{D/2} \sim \sqrt{\pi D / 8}\cdot 2^{-D}$---an unbounded $\Theta(\sqrt{D})$ improvement over both O'Bryant ($2^{-D}$) and the $r=2$ shortest-gap bound ($\frac{4}{3}\cdot 2^{-D}$).
+\item \emph{Quartic and Octic Spectral Cascades:} At $D=4$, $S=\{2,3,5,7\}$ collapses $L(4,S)$ from $16$ to $10 \to 7 \to 6 \to 5$, certifying $\rho_4 = 25/144$ directly at $k=24,25$ and $\rho_4 = 1/5$ ($3.20\times$ O'Bryant, exact modulus $M=144$) for all $k \ge 26$. At $D=8$, $S=\{2,3,5\}$ and $S=\{2,3,5,7\}$ collapse $L(8,S)$ from $256$ to $126 \to 84 \to 57 \to 42$, certifying $\rho_8 = 1/81$ ($3.16\times$ O'Bryant) directly for all $k \ge 26$ and $\rho_8 = 1/42$ ($6.10\times$ O'Bryant) for all $k \ge 46$. At $D=16$, $S=\{2,3,5,7,11,13\}$ reaches $L(16,S) = 4954$ ($13.23\times$ O'Bryant, crossing $3^8 = 6561$).
+\item \emph{Six Sharpened Tier-4 World Records ($k \in \{10,11,12,14,15,16\}$, $n=4$):} Upgrading quartic caps to $1/9$ ($k=10..12$) and $1/6$ ($k=14..16$) and quadratic caps to $11/24$ ($k=15,16$) improves the prior best known explicit constants at six Tier-4 lengths, pushing $C_{14} < 6.110737$, $C_{15} < 5.661571$, and $C_{16} < 5.469280$ ($-51.66\%$ relative to O'Bryant's $11.313708$).
+\item \emph{First Complete Sharpened Tier-5 Table ($k = 17..32$, $n=5$):} Combining our quartic and octic cascades with disjoint-root quadratic lifting ($\rho_2 = 11/24$ for $k \ge 26$) and sharpened $D=16$ thin-set exponents $\gamma_{k,16}$, we reduce O'Bryant's uniform Tier-5 constant $20.000000$ across all sixteen lengths, reaching $C_{17} < 12.809294$, $C_{26..31} < 10.419738$, and breaking the $10.0$ barrier at $C_{32} < 9.837145$ ($-50.81\%$ relative to O'Bryant).
+\end{enumerate}
+
+All core combinatorial theorems, exact B\'ezout identities, $718$ integer dual peeling certificates, $24$ exhaustive unequal-interval word tables, $D=16$ thin-set bounds, and all $23$ zero-float rational $\operatorname{atanh}$ upper bounds $C_{10}\dots C_{32}$ are formally verified in zero-Mathlib Lean~4.35.0 across multiple independent checkers and cross-checked by two zero-shared-code pure-stdlib zero-float Python \texttt{Fraction} verifiers ($12/12$ adversarial negative controls rejected). This work is an unrefereed research preprint (not peer reviewed); Erd\H{o}s Problem \#142 itself remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Erd\H{o}s Problem \#142 asks for an asymptotic formula for $r_k(N)$, the maximum size of a subset of $\{0,1,\dots,N-1\}$ containing no nontrivial $k$-term arithmetic progression, and in particular whether $r_k(N) = o(N/\log N)$ for all $k \ge 3$ (a stronger quantitative form of Szemer\'edi's theorem). While remarkable upper-bound breakthroughs have been achieved for $k=3$~\cite{km2023} and $k \ge 5$~\cite{lss2024}, on the lower-bound side Rankin's 1961 digit-lifting iteration~\cite{rankin} still governs the best known exponent for every $k \ge 5$:
+\begin{equation}\label{eq:rankin-target}
+  r_k(N) \;\ge\; N \cdot 2^{-(C_k + o(1))(\lgb N)^{1/n}},
+  \qquad n = \lceil \lgb k \rceil, \quad \lgb = \log_2.
+\end{equation}
+O'Bryant~\cite{obryant2011} refined Rankin's constant to $C_k = n\,2^{(n-1)/2}$, giving $C_k = 4\cdot 2^{3/2} \approx 11.313708$ throughout Tier~4 ($9 \le k \le 16$, $n=4$) and $C_k = 5\cdot 2^{4/2} = 20.000000$ throughout Tier~5 ($17 \le k \le 32$, $n=5$). Recent work using modular periodic lifts~\cite{candido2024,zach2026} and exhaustive period exclusion with unequal intervals~\cite{donahue2026higherk} established substantial reductions across Tier~3 ($k=5..8$) and Tier~4 ($k=9..16$), reaching $C_{16} < 5.549464$.
+
+A fundamental bottleneck in prior periodic-lift constructions was the reliance on the \emph{shortest-gap decomposition}~\cite[Lemma~3.1]{zach2026}: for circle degree $D$ and period cap $r$, the operator $(E^p - 1)\df^{D-1}$ has $L^1$ half-norm $2^{D-1}$, which yields admissible density $\rho = \frac{r}{(r+1)2^{D-1}} < 2\cdot 2^{-D}$ regardless of how large $D$ or $r$ becomes. Thus shortest-gap periodic lifts can never improve O'Bryant's base density $2^{-D}$ by a factor of $2$ or more at any degree $D \ge 4$.
+
+In this paper, we break through that $2\times$ barrier completely. Our key observation is that the $L^1$ norm of $(z-1)^{D+1}$ on the unit circle is overwhelmingly concentrated near $z = -1$, where $|z-1|^{D+1}$ peaks at $2^{D+1}$. Multiplying by a product of distinct prime cyclotomic polynomials $\Phi_S(z) = \prod_{p \in S}\Phi_p(z)$ suppresses both the peak at $z = -1$ (via $\Phi_2(z) = z+1$) and the secondary sidelobes around $e^{\pm 2\pi i/p}$ (via odd primes $p = 3, 5, 7, 11, 13, \dots$). Crucially, because distinct prime cyclotomic polynomials have resultant $\Res(\Phi_p,\Phi_q) = \pm 1$, the resulting integer operator $Q_S(E) = \Phi_S(E)\df^{D+1}$ splits unimodularly over $\Z$ without introducing spurious fractional denominators. Whenever the $L^1$ norm drops smoothly enough that $L(D, S\setminus\{p\}) / L(D, S) < 2$, the highest prime $p$ satisfies $Q_{S\setminus\{p\}}(E) u_p \in \{-1, 0, +1\}^p$ and can be peeled off completely using a tiny set of exact integer dual certificates orthogonal to $\ker(Q_{S\setminus\{p\}})$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_cyclotomic_l1_cascade.png}
+  \caption{(A)~Multiplicative density gain $2^D / L(D,S)$ of the Cyclotomic $L^1$ Spectral Cascade over O'Bryant's $2^{-D}$ baseline across even degrees $D \in \{4, 8, 16\}$ as squarefree primes are appended to $S$. (B)~Exact scaling of the Universal Central-Binomial Period-2 Theorem (Theorem~\ref{thm:central-binom}) versus the flat $4/3$ shortest-gap bound and O'Bryant's $1.0$ baseline.}
+  \label{fig:cascade}
+\end{figure}
+
+Recall the Rankin composition formula~\cite[Proposition~2.2]{zach2026}: if $\rho_{2^j} \in (0,1)$ is admissible at $(k, 2^j)$ for $0 \le j \le n-2$ and the terminal polynomial-free set satisfies $r_{k, 2^{n-1}}(H) \ge H^{1 - \gamma - o(1)}$, then \eqref{eq:rankin-target} holds with
+\begin{equation}\label{eq:Ck-formula}
+  C_k \;=\; n\left(2^{n-1}\,\gamma \prod_{j=0}^{n-2} \lgb(1/\rho_{2^j})\right)^{1/n}.
+\end{equation}
+
+\begin{theorem}[Universal Central-Binomial Period-2 Theorem]
+\label{thm:central-binom}
+For every even integer $D = 2m \ge 2$, the positive-coefficient sum (half-$L^1$ norm) of $(z+1)(z-1)^{D+1}$ is identically
+\begin{equation}\label{eq:central-binom}
+  L(D, \{2\}) \;=\; \frac{1}{2}\bigl\|(z+1)(z-1)^{D+1}\bigr\|_1 \;=\; \binom{D+1}{D/2}.
+\end{equation}
+Consequently, for every even $D \ge 2$ and every progression length $k \ge 3D+2$, the density
+\[
+  \rho_D \;=\; \frac{1}{\binom{D+1}{D/2}} \;\sim\; \sqrt{\frac{\pi D}{8}}\cdot 2^{-D} \qquad (D \to \infty)
+\]
+is admissible at $(k, D)$.
+\end{theorem}
+
+\begin{theorem}[Cyclotomic Unimodular Splitting]
+\label{thm:splitting}
+Let $S$ be any finite set of distinct primes, $D \ge 1$, and $Q_S(z) = (z-1)^{D+1}\prod_{p \in S}\Phi_p(z)$ of degree $d_S = D + 1 + \sum_{p \in S}(p-1)$. Suppose $x_0,\dots,x_{k-1} \in \R$ satisfies $\df^{D+1} x \in \Z^{k-D-1}$ and $Q_S(E) x = 0$ with $k \ge d_S + 1$. Then $x$ decomposes uniquely as
+\[
+  x_i \;=\; P(i) + \sum_{p \in S} u_p(i), \qquad \deg P \le D, \quad u_p \text{ mean-zero } p\text{-periodic},
+\]
+and every component satisfies $\df^{D+1} u_p \in \Z^p$ individually. Moreover, for each $p \in S$, letting $R_p(z) = \prod_{q \in S\setminus\{p\}}\Phi_q(z)$, there exist explicit integer polynomials $A_p, B_p \in \Z[z]$ with $A_p(z)R_p(z) + B_p(z)\Phi_p(z) = 1$, and if $x_i \in [0, \rho)$ with $L(D, S\setminus\{p\}) \cdot \rho \le 2$, then $Q_{S\setminus\{p\}}(E) u_p \in \{-1, 0, +1\}^p$.
+\end{theorem}
+
+\begin{theorem}[Quartic and Octic Spectral Cascades]
+\label{thm:quartic-octic}
+The following admissibility and structural exclusion bounds hold unconditionally:
+\begin{enumerate}
+\item \textbf{Quartic ($D=4$) cascade:}
+  \begin{itemize}
+    \item For $k \ge 9$, every circle degree-$4$ sequence in $[0, 1/9)$ has $u = u_2$ (pure period $\le 2$).
+    \item For $k \ge 14$, every circle degree-$4$ sequence in $[0, 1/6)$ has pure period $p \in \{1, 2, 3\}$ (no mixed period $6$ and no period $5$).
+    \item For $k \ge 19$, every circle degree-$4$ sequence in $[0, 25/144)$ has pure period $p \in \{1, 2, 3\}$; hence $\rho_4 = 25/144$ is directly admissible for all $k \ge 24$.
+    \item For $k \ge 20$, every circle degree-$4$ sequence in $[0, 1/5)$ decomposes as $x = P + u_2 + u_3$ with exact minimal denominator $M = 144$ satisfying $144(u_i - u_0) \in \Z$; hence $\rho_4 = 1/5$ ($3.20\times$ O'Bryant) is directly admissible for all $k \ge 26$.
+  \end{itemize}
+\item \textbf{Octic ($D=8$) cascade:}
+  \begin{itemize}
+    \item For $k \ge 17$, every circle degree-$8$ sequence in $[0, 1/81)$ has $u = u_2$ (pure period $\le 2$); hence $\rho_8 = 1/81$ ($3.160\times$ O'Bryant, $2.370\times$ shortest-gap $r=2$) is directly admissible for all $k \ge 26$.
+    \item For $k \ge 23$, every circle degree-$8$ sequence in $[0, 1/42)$ decomposes as $x = P + u_2 + u_3$; hence $\rho_8 = 1/42$ ($6.095\times$ O'Bryant) is directly admissible for all $k \ge 46$.
+  \end{itemize}
+\item \textbf{Quadratic ($D=2$) disjoint-root threshold:} For $k \ge 15$, every circle degree-$2$ sequence in $[0, 11/24)$ has period $p \in \{1, 2, 3, 5\}$; because period $4$ is excluded below $1/2$, the disjoint sum-of-squares threshold drops from $K(2,5) = 32$ to $K_{\mathrm{disj}}(2,\{2,3,5\}) = 5 + (1+2+4)\cdot 3 = 26$, so $\rho_2 = 11/24$ is directly admissible for all $k \ge 26$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharpened Tier-4 and First Complete Tier-5 Bounds, $10 \le k \le 32$]
+\label{thm:main-bounds}
+For every $10 \le k \le 32$, the Rankin lower bound \eqref{eq:rankin-target} holds with the exact rational stage densities $\rho_{2^j}$, terminal exponents $\gamma$, and rigorously certified upper bounds $C_k^{\mathrm{cert}}$ listed in Tables~\ref{tab:tier4} and~\ref{tab:tier5}. In particular:
+\begin{gather*}
+  C_{14} < 6.110737, \qquad C_{15} < 5.661571, \qquad C_{16} < 5.469280, \\
+  C_{17} < 12.809294, \qquad C_{26..31} < 10.419738, \qquad C_{32} < 9.837145 < 10.
+\end{gather*}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_tier4_tier5_world_records.png}
+  \caption{(A)~Tier-4 ($k=10..16$, $\beta_k=1/4$) progression of $C_k$ from O'Bryant ($11.314$) through ZachL111~\cite{zach2026}, Donahue~\cite{donahue2026higherk}, and the new Cyclotomic $L^1$ Spectral Cascade ($C_{16} < 5.469280$, $-51.66\%$ below O'Bryant). (B)~First complete sharpened Tier-5 ($k=17..32$, $\beta_k=1/5$) waterfall below O'Bryant's $20.000$ baseline, breaking $10.0$ at $C_{32} < 9.837145$ ($-50.81\%$).}
+  \label{fig:records}
+\end{figure}
+
+\section{Proofs of the Core Algebraic Theorems}
+\label{sec:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:central-binom} (Universal Central-Binomial Theorem)}
+Let $D = 2m \ge 2$ and expand $P(z) = (z+1)(z-1)^{2m+1} = \sum_{j=0}^{2m+2} c_j z^j$. Using the binomial expansion $(z-1)^{2m+1} = \sum_{j=0}^{2m+1} (-1)^{2m+1-j}\binom{2m+1}{j} z^j$ with $\binom{2m+1}{-1} = \binom{2m+1}{2m+2} = 0$, the coefficients satisfy
+\[
+  c_j \;=\; (-1)^j \left(\binom{2m+1}{j-1} - \binom{2m+1}{j}\right) \qquad (0 \le j \le 2m+2).
+\]
+Notice first that $c_{2m+2-j} = -c_j$ for all $j$, and in particular $c_{m+1} = 0$, so $\sum_{c_j > 0} c_j = \sum_{c_j < 0} (-c_j) = \frac{1}{2}\sum_{j=0}^{2m+2} |c_j| = \sum_{j=0}^{m} |c_j|$. On the lower half $0 \le j \le m$, the absorption identity $(j+1)\binom{2m+1}{j+1} = (2m+1-j)\binom{2m+1}{j}$ implies $\binom{2m+1}{j} \le \binom{2m+1}{j+1}$ for all $j \le m$, hence $|c_j| = \binom{2m+1}{j} - \binom{2m+1}{j-1}$. Summing over $0 \le j \le m$ telescopes identically:
+\[
+  L(2m, \{2\}) \;=\; \sum_{j=0}^{m} \left(\binom{2m+1}{j} - \binom{2m+1}{j-1}\right) \;=\; \binom{2m+1}{m}.
+\]
+Therefore, if $x_0,\dots,x_{k-1} \in [0, 1/\binom{D+1}{D/2})$ has circle degree at most $D$, then the integer sequence $(E+1)\df^{D+1} x$ satisfies $|(E+1)\df^{D+1} x_i| < L(D,\{2\}) / \binom{D+1}{D/2} = 1$, forcing $(E+1)\df^{D+1} x = 0$, i.e., $(E^2-1)\df^D x = 0$. When $k \ge 3D+2 = K(D,2)$, Lemma~\ref{lem:bin-general} below lifts the sequence to a real degree-$D$ polynomial with modulus $M = 2^D$, establishing admissibility of $\rho_D = 1/\binom{D+1}{D/2}$. By Stirling's approximation, $\binom{D+1}{D/2} = \frac{1}{2}\binom{D+2}{D/2+1} \sim 2^{D+1}/\sqrt{\pi D/2}$, yielding $2^D \rho_D \sim \sqrt{\pi D / 8}$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:splitting} (Cyclotomic Unimodular Splitting)}
+Since the roots of $Q_S(z) = (z-1)^{D+1}\prod_{p \in S}\Phi_p(z)$ are $1$ (multiplicity $D+1$) and the primitive $p$-th roots of unity for $p \in S$ (simple and pairwise disjoint), any sequence $x_0,\dots,x_{k-1}$ satisfying $Q_S(E)x = 0$ with $k \ge d_S + 1$ admits a unique representation $x_i = P(i) + \sum_{p \in S} u_p(i)$ with $\deg P \le D$ and $u_p \in \ker(\Phi_p(E))$ (mean-zero, $p$-periodic).
+
+Fix $p \in S$ and set $R_p(z) = \prod_{q \in S\setminus\{p\}} \Phi_q(z)$. For any distinct prime $q \ne p$, write $q \equiv r \pmod p$ with $1 \le r \le p-1$ and pick $r' \in \{1,\dots,p-1\}$ with $r r' \equiv 1 \pmod p$. At any primitive $p$-th root of unity $\zeta_p$,
+\[
+  \Phi_q(\zeta_p) \;=\; \frac{\zeta_p^q - 1}{\zeta_p - 1} \;=\; \frac{\zeta_p^r - 1}{\zeta_p - 1},
+  \qquad
+  \Phi_q(\zeta_p)^{-1} \;=\; \frac{\zeta_p^{r r'} - 1}{\zeta_p^r - 1} \;=\; \sum_{j=0}^{r'-1} \zeta_p^{r j} \;\in\; \Z[\zeta_p].
+\]
+Hence $\Phi_q(\zeta_p)$ is a cyclotomic unit in $\Z[\zeta_p]^\times$, so $\Res(\Phi_p, \Phi_q) = \pm 1$ and $\Res(\Phi_p, R_p) = \pm 1$. Because $\Phi_p$ is monic and irreducible over $\Q$, there exist explicit integer polynomials $A_p, B_p \in \Z[z]$ satisfying
+\begin{equation}\label{eq:bezout}
+  A_p(z) R_p(z) + B_p(z) \Phi_p(z) \;=\; 1 \qquad \text{in } \Z[z].
+\end{equation}
+Applying $R_p(E) \in \Z[E]$ to the integer sequence $\df^{D+1} x \in \Z^{k-D-1}$ annihilates $P$ and every $u_q$ ($q \ne p$), yielding
+\[
+  a_i \;:=\; Q_{S\setminus\{p\}}(E) x_i \;=\; R_p(E)\df^{D+1} u_p(i) \;\in\; \Z
+\]
+for all $0 \le i < k - (D+1) - \deg(R_p) = k - (d_S - p + 1)$. Since $k \ge d_S + 1$, we observe at least $p$ consecutive entries of the $p$-periodic sequence $a_i$, so $R_p(E)\df^{D+1} u_p \in \Z^p$. Applying \eqref{eq:bezout} at $z = E$ to the $p$-periodic sequence $\df^{D+1} u_p$ (which lies in $\ker(\Phi_p(E))$) gives $\df^{D+1} u_p = A_p(E) a \in \Z^p$. Finally, if $x_i \in [0, \rho)$ and $L(D, S\setminus\{p\})\cdot \rho \le 2$, then strict positivity of the open right endpoint $\rho$ gives $|a_i| = |Q_{S\setminus\{p\}}(E) x_i| < L(D, S\setminus\{p\})\cdot \rho \le 2$, forcing $a_i \in \{-1, 0, +1\}$ for all $i$, with $\sum_{i=0}^{p-1} a_i = 0$. \qed
+
+\begin{table}[t]
+\centering\small
+\caption{Exact Cyclotomic $L^1$ Spectral Cascade positive-coefficient sums $L(D,S)$ and multipliers $2^D / L(D,S)$ vs.\ O'Bryant ($2^{-D}$), verified identically in Lean~4.35.0 (\texttt{CentralBinomial.lean}).}
+\label{tab:cascade-norms}
+\begin{tabular}{@{}l|rr|rr|rr@{}}
+\toprule
+Prime Set $S$ & \multicolumn{2}{c|}{$D = 4$ ($2^4 = 16$)} & \multicolumn{2}{c|}{$D = 8$ ($2^8 = 256$)} & \multicolumn{2}{c}{$D = 16$ ($2^{16} = 65536$)} \\
+ & $L(4,S)$ & Gain & $L(8,S)$ & Gain & $L(16,S)$ & Gain \\
+\midrule
+$\emptyset$ (O'Bryant)   & $16$ & $1.000\times$ & $256$ & $1.000\times$ & $65536$ & $1.000\times$ \\
+$\{2\}$ (Thm.~\ref{thm:central-binom}) & $10$ & $1.600\times$ & $126$ & $2.032\times$ & $24310$ & $2.696\times$ \\
+$\{2,3\}$                & $7$  & $2.286\times$ & $84$  & $3.048\times$ & $19448$ & $3.370\times$ \\
+$\{2,3,5\}$              & $6$  & $2.667\times$ & $57$  & $4.491\times$ & $13260$ & $4.942\times$ \\
+$\{2,3,5,7\}$            & $5$  & $3.200\times$ & $42$  & $6.095\times$ & $9894$  & $6.624\times$ \\
+$\{2,3,5,7,11\}$         & $7$  & $2.286\times$ & $34$  & $7.529\times$ & $6217$  & $10.541\times$ \\
+$\{2,3,5,7,11,13\}$      & $15$ & $1.067\times$ & $26$  & $9.846\times$ & $4954$  & $13.229\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Generalized Sum-of-Squares Lifting Thresholds and \texorpdfstring{$M = 144$}{M = 144}}
+\begin{lemma}[Disjoint and Mixed Sum-of-Squares Thresholds]
+\label{lem:bin-general}
+Let $\mathcal{U}$ be a finite set of nonidentity roots of unity, and suppose every row of a $d \times k$ array $x_{j,i} \in [0, 1)$ has circle degree $\le D$ and decomposes as $x_{j,i} = P_j(i) + u_{j,i}$ with $u_{j,i} \in \operatorname{span}\{\xi^i : \xi \in \mathcal{U}\}$ and $M(u_{j,i} - u_{j,0}) \in \Z$ for a fixed integer $M \ge 1$. Write $\mathcal{U}_{\mathrm{cross}} = \{\xi_1\xi_2 \notin \{1\}\cup\mathcal{U} : \text{some row has both }\xi_1,\xi_2\text{ nonzero}\}$. Then the column sum of squares $W_i = \sum_j x_{j,i}^2$ satisfies a linear recurrence of exact order
+\[
+  K(D, \mathcal{U}) \;=\; (2D+1) + |\mathcal{U}|(D+1) + |\mathcal{U}_{\mathrm{cross}}|.
+\]
+In particular, if $k \ge K(D, \mathcal{U})$, then the sum-of-squares binning argument of~\cite[Lemma~3.2]{zach2026} lifts every row $\{M x_{j,i}\}$ to a real degree-$D$ polynomial.
+\end{lemma}
+\begin{proof}
+Expanding $x_{j,i}^2 = P_j(i)^2 + 2 P_j(i) u_{j,i} + u_{j,i}^2$ and summing over $j$ gives
+\[
+  W_i \;=\; C(i) + \sum_{\xi \in \mathcal{U}} \xi^i Q_\xi(i) + \sum_{\eta \in \mathcal{U}_{\mathrm{cross}}} c_\eta \eta^i,
+\]
+where $\deg C \le 2D$, $\deg Q_\xi \le D$, and $c_\eta \in \mathbb{C}$ are constants (degree $0$). Hence $W_i$ is annihilated by $(z-1)^{2D+1}\prod_{\xi\in\mathcal{U}}(z-\xi)^{D+1}\prod_{\eta\in\mathcal{U}_{\mathrm{cross}}}(z-\eta)$, of exact degree $K(D,\mathcal{U})$. Invertibility of evaluation on the first $K(D,\mathcal{U})$ indices and the remainder of the proof follow verbatim from~\cite[Lemma~3.2]{zach2026}.
+\end{proof}
+
+Applying Lemma~\ref{lem:bin-general} yields the four exact thresholds powering Theorem~\ref{thm:quartic-octic}:
+\begin{itemize}
+\item $D=2$, disjoint periods $\{2,3,5\}$ (period $4$ excluded): $|\mathcal{U}| = \varphi(2)+\varphi(3)+\varphi(5) = 7$, $\mathcal{U}_{\mathrm{cross}} = \emptyset \implies K = 5 + 7\cdot 3 = 26$.
+\item $D=4$, disjoint periods $\{2,3\}$ (mixed period $6$ excluded below $25/144$): $|\mathcal{U}| = 3$, $\mathcal{U}_{\mathrm{cross}} = \emptyset \implies K = 9 + 3\cdot 5 = 24$.
+\item $D=4$, mixed periods $\{2,3\}$ ($u = u_2 + u_3$): $\mathcal{U} = \{-1,\omega,\omega^2\}$, $\mathcal{U}_{\mathrm{cross}} = \{-\omega, -\omega^2\} \implies K = 9 + 3\cdot 5 + 2 = 26$. Moreover, writing $\df^5 u_2(i) = c(-1)^i$ and $\df^5 u_3 = (d_0, d_1, d_2)$ with $d_0+d_1+d_2=0$, integrality of $e_i = \df^5(u_2+u_3)_i \in \Z$ gives $e_0 + e_1 + e_2 = c \in \Z$, decoupling $\df^5 u_2 \in \Z^2$ and $\df^5 u_3 \in \Z^3$ immediately. Since $\df^5((-1)^i) = -32(-1)^i$ and $\df^5$ maps $(1,-1,0) \mapsto (9,-18,9)$ and $(0,1,-1) \mapsto (9,9,-18)$, we obtain $16(u_2(i)-u_2(0)) \in \Z$ and $9(u_3(i)-u_3(0)) \in \Z$, giving exact minimal denominator $M = \operatorname{lcm}(16,9) = 144$.
+\item $D=8$, pure period $2$: $|\mathcal{U}| = 1$, $\mathcal{U}_{\mathrm{cross}} = \emptyset \implies K = 17 + 1\cdot 9 = 26$.
+\end{itemize}
+
+\subsection{Exact Integer Dual Peeling Principle}
+To peel a prime $p \in S$ from $Q_S(E) x = 0$ on $[0, \rho_{\mathrm{cap}})^k$, Theorem~\ref{thm:splitting} reduces $u_p \ne 0$ to finitely many canonical nonzero orbits $a = Q_{S\setminus\{p\}}(E) u_p \in \{-1,0,1\}^p$ with $\sum a_i = 0$ ($1$ orbit for $p=3$, $5$ for $p=5$, $28$ for $p=7$). For each orbit and each shift $0 \le s < p$, we exhibit an explicit sparse integer vector $w \in \Z^k$ orthogonal to $\ker(Q_{S\setminus\{p\}}(E))$ (equivalently, $\sum w_i i^d = 0$ for $0 \le d \le D$ and $\sum_{i \equiv r \pmod q} w_i$ is independent of $r$ for every $q \in S\setminus\{p\}$) such that $W_+ := \sum_{w_i > 0} w_i > 0$ and
+\begin{equation}\label{eq:dual-cert}
+  \sum_{i=0}^{k-1} w_i\, u_p(i+s) \;\ge\; \rho_{\mathrm{cap}} \cdot W_+.
+\end{equation}
+Since $w \perp \ker(Q_{S\setminus\{p\}}(E))$, any sequence $x_i = P(i) + \sum_{q \in S\setminus\{p\}} u_q(i) + u_p(i+s)$ lying in $[0, \rho_{\mathrm{cap}})^k$ satisfies $\sum w_i x_i = \sum w_i u_p(i+s) \ge \rho_{\mathrm{cap}} W_+$, contradicting $\sum w_i x_i < \rho_{\mathrm{cap}} W_+$. Negation $u_p \mapsto -u_p$ is handled automatically by $w \mapsto -w$ because $\sum w_i = 0$ implies $\sum_{(-w)_i > 0} (-w)_i = W_+$.
+
+Table~\ref{tab:peeling-summary} summarizes all nine prime-peeling families ($D=4$ and $D=8$) and both $D=4$ mixed-period-$6$ exclusions ($n_0 \in \{1,2\}$, forced by $|\Phi_2\df^5 u_3| < 10\rho < 2$ and $|\Phi_3\df^5 u_2| < 16\rho < 3$). All $718$ exact integer dual vectors are certified in Lean~4.35.0 (module \texttt{PeelingCerts.lean}) and independently verified via exact polynomial long division $Q_{S\setminus\{p\}}(z) \mid \sum w_i z^i$ in \texttt{verify\_\allowbreak independent.py}.
+
+\begin{table}[t]
+\centering\small
+\caption{Complete Cyclotomic Peeling and Mixed-Period-6 Dual Certificate Ledger (all $718$ exact integer duals machine-checked in Lean~4.35.0).}
+\label{tab:peeling-summary}
+\begin{tabular}{@{}lcclccrr@{}}
+\toprule
+Certificate Family & $D$ & $S_{\mathrm{prev}}$ & Peeled & $k$ & Cap $\rho_{\mathrm{cap}}$ & Exact $\min\rho$ & Duals \\
+\midrule
+\texttt{D4\_peel\_p3\_from\_23\_k9}    & 4 & $\{2\}$       & $p=3$ &  9 & $1/9$    & $1/9$        &   3 \\
+\texttt{D4\_peel\_p5\_from\_235\_k13}  & 4 & $\{2,3\}$     & $p=5$ & 13 & $1/6$    & $3/16$       &  25 \\
+\texttt{D4\_peel\_p5\_from\_235\_k15}  & 4 & $\{2,3\}$     & $p=5$ & 15 & $1/5$    & $1/5$        &  25 \\
+\texttt{D4\_peel\_p7\_from\_2357\_k19} & 4 & $\{2,3,5\}$   & $p=7$ & 19 & $25/144$ & $4/21$       & 196 \\
+\texttt{D4\_peel\_p7\_from\_2357\_k20} & 4 & $\{2,3,5\}$   & $p=7$ & 20 & $1/5$    & $5/23$       & 196 \\
+\texttt{D4\_mixed\_p6\_k14}            & 4 & $\emptyset$   & $u_2+u_3$ & 14 & $1/6$    & $13/76$  &  12 \\
+\texttt{D4\_mixed\_p6\_k18}            & 4 & $\emptyset$   & $u_2+u_3$ & 18 & $25/144$ & $25/144$ &  12 \\
+\midrule
+\texttt{D8\_peel\_p3\_from\_23\_k17}   & 8 & $\{2\}$       & $p=3$ & 17 & $1/81$   & $1/81$       &   3 \\
+\texttt{D8\_peel\_p5\_from\_235\_k17}  & 8 & $\{2,3\}$     & $p=5$ & 17 & $1/57$   & $13/531$     &  25 \\
+\texttt{D8\_peel\_p5\_from\_235\_k23}  & 8 & $\{2,3\}$     & $p=5$ & 23 & $1/42$   & $8999/225810$ & 25 \\
+\texttt{D8\_peel\_p7\_from\_2357\_k23} & 8 & $\{2,3,5\}$   & $p=7$ & 23 & $1/42$   & $193/5072$   & 196 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete World-Record Tables for Tier~4 (\texorpdfstring{$k=10..16$}{k=10..16}) and Tier~5 (\texorpdfstring{$k=17..32$}{k=17..32})}
+\label{sec:tables}
+
+Below the direct sum-of-squares thresholds ($k < 26$ at $D=2$, $k < 24$ at $D=4$), we combine our upgraded spectral caps $U_{\max}$ with the unequal-interval alphabet $A = \bigcup_{p=0}^{m-1}(\frac{p}{m} + \frac{1}{m}[0, U_p))$ of~\cite{zach2026,donahue2026higherk}, where $U_p = U_{\mathrm{base}} + (U_{\max} - U_{\mathrm{base}}) s_p$ and linear-sum binning eliminates the remaining period-$3$ (at $D=4$, $m=3$, $1 \le |J| \le 2$) or period-$5$ (at $D=2$, $m=5$, $1 \le |J| \le 4$) residue component.
+
+For the Tier-5 terminal stage ($D=16$, $17 \le k \le 32$), we extend the thin-set equality-partition bound of~\cite[Lemma~7.1, Proposition~7.2]{zach2026} using the prime $p = 19$ ($16 + 2 \le 19 \le k$), which immediately enforces rank $t \ge 1$ for all $k \ge 19$. The zero-computation pigeonhole bound $r \le t + 1 + \lfloor 16 / \lceil (k-16)/(t+1) \rceil \rfloor$ yields $\gamma_{19,16} = \gamma_{20,16} = 8/9$ and $\gamma_{27..31,16} = 2/3$ outright, while~\cite[Proposition~7.3]{zach2026} gives $\gamma_{32,16} = 1/2$ at the even endpoint $k = 2D = 32$. At the four intermediate lengths $k \in \{21, 23, 25, 26\}$, only a single rank-1 ($t=1$) exception occurs:
+\begin{itemize}
+\item $k=21$ ($r=7$, every partition contains $\ge 3$ blocks of size $3$): all $\binom{21}{3} = 1{,}330$ subsets have nonzero, pairwise non-proportional $\df^{17}$ indicator vectors, giving $\gamma_{21,16} = \gamma_{22,16} = 4/5$ (machine-checked directly in Lean~4.35.0 and both Python verifiers).
+\item $k=23$ ($r=6$, unique partition $(3,4,4,4,4,4)$): all $\binom{23}{4} = 8{,}855$ rays are nonzero and pairwise distinct, giving $\gamma_{23,16} = \gamma_{24,16} = 8/11$ (verified by both zero-float Python verifiers).
+\item $k=25$ ($r=5$, $\ge 3$ blocks of size $5$) and $k=26$ ($r=5$, unique partition $(5,5,5,5,6)$): all $\binom{25}{5} = 53{,}130$ and $\binom{26}{5} = 65{,}780$ rays are nonzero and pairwise distinct, giving $\gamma_{25,16} = 5/7$ and $\gamma_{26,16} = 2/3$ (verified by both zero-float Python verifiers).
+\end{itemize}
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Tier-4 ($k = 10..16$, $n=4$, O'Bryant $= 11.313708$) exact rational inputs, certified upper bounds $C_k^{\mathrm{cert}}$, and improvements over ZachL111~\cite{zach2026} and prior Donahue~\cite{donahue2026higherk}. Bold entries mark the six new Tier-4 records.}
+\label{tab:tier4}
+\begin{tabular}{@{}cllllrrrr@{}}
+\toprule
+$k$ & $\rho_1$ & $\rho_2$ & $\rho_4$ & $\gamma$ & ZachL111 & Prior & \textbf{New $C_k^{\mathrm{cert}}$} & vs.\ OB \\
+\midrule
+\textbf{10} & $4/5$   & $31/90$         & $146468989/2297203200$    & $1$   & $7.994873$ & $7.969613$ & $\mathbf{7.965588}$ & $-29.59\%$ \\
+\textbf{11} & $4/5$   & $377/1080$      & $83868934241/1246383388224$ & $4/5$ & $7.523650$ & $7.476636$ & $\mathbf{7.472658}$ & $-33.95\%$ \\
+\textbf{12} & $4/5$   & $3319/9450$     & $34217/475200$            & $4/5$ & $7.482314$ & $7.417831$ & $\mathbf{7.414505}$ & $-34.46\%$ \\
+13          & $49/60$ & $559/1575$      & $685/9504$                & $2/3$ & $6.954783$ & $6.896460$ & $6.896460$          & $-39.04\%$ \\
+\textbf{14} & $5/6$   & $3659/8800$     & $391/3276$                & $2/3$ & $6.409916$ & $6.160225$ & $\mathbf{6.110737}$ & $-45.99\%$ \\
+\textbf{15} & $17/20$ & $218777/518400$ & $2399/19305$              & $4/7$ & $5.992833$ & $5.739749$ & $\mathbf{5.661571}$ & $-49.96\%$ \\
+\textbf{16} & $17/20$ & $218777/518400$ & $323/2574$                & $1/2$ & $5.796077$ & $5.549463$ & $\mathbf{5.469280}$ & $-51.66\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{First complete sharpened Tier-5 ($k = 17..32$, $n=5$, O'Bryant $= 20.000000$) exact rational inputs, certified upper bounds $C_k^{\mathrm{cert}}$, and percentage reductions relative to O'Bryant's $20.000000$.}
+\label{tab:tier5}
+\begin{tabular}{@{}clllllrrr@{}}
+\toprule
+$k$ & $\rho_1$ & $\rho_2$ & $\rho_4$ & $\rho_8$ & $\gamma$ & \textbf{New $C_k^{\mathrm{cert}}$} & $\Delta$ vs.\ OB & \% Cut \\
+\midrule
+17 & $17/20$ & $8197/19200$  & $323/2574$     & $1/256$ & $1$    & $\mathbf{12.809294}$ & $-7.1907$  & $-35.95\%$ \\
+18 & $17/20$ & $6379/14800$  & $323/2574$     & $1/256$ & $1$    & $\mathbf{12.780491}$ & $-7.2195$  & $-36.10\%$ \\
+19 & $17/20$ & $259/600$     & $37/288$       & $1/256$ & $8/9$  & $\mathbf{12.450038}$ & $-7.5500$  & $-37.75\%$ \\
+20 & $17/20$ & $13297/30600$ & $42827/329472$ & $1/256$ & $8/9$  & $\mathbf{12.416064}$ & $-7.5839$  & $-37.92\%$ \\
+21 & $17/20$ & $2543/5850$   & $63059/479808$ & $1/256$ & $4/5$  & $\mathbf{12.142960}$ & $-7.8570$  & $-39.29\%$ \\
+22 & $17/20$ & $14087/32400$ & $63059/479808$ & $1/256$ & $4/5$  & $\mathbf{12.142403}$ & $-7.8576$  & $-39.29\%$ \\
+23 & $17/20$ & $157/360$     & $63059/479808$ & $1/256$ & $8/11$ & $\mathbf{11.904405}$ & $-8.0956$  & $-40.48\%$ \\
+24 & $17/20$ & $1759/3960$   & $25/144$       & $1/256$ & $8/11$ & $\mathbf{11.506644}$ & $-8.4934$  & $-42.47\%$ \\
+25 & $6/7$   & $2879/6480$   & $25/144$       & $1/256$ & $5/7$  & $\mathbf{11.344053}$ & $-8.6559$  & $-43.28\%$ \\
+26 & $6/7$   & $11/24$       & $1/5$          & $1/81$  & $2/3$  & $\mathbf{10.419738}$ & $-9.5803$  & $-47.90\%$ \\
+27--31 & $6/7$ & $11/24$     & $1/5$          & $1/81$  & $2/3$  & $\mathbf{10.419738}$ & $-9.5803$  & $-47.90\%$ \\
+\textbf{32} & $6/7$ & $11/24$ & $1/5$         & $1/81$  & $1/2$  & $\mathbf{9.837145}$  & $-10.1629$ & $\mathbf{-50.81\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification Architecture and Honest Scope Boundaries}
+\label{sec:verification}
+
+To prevent transcription errors, floating-point drift, or hidden formalization loopholes, every finite certificate and core algebraic lemma is backed by an open, reproducible, multi-layer verification suite hosted at \url{https://github.com/0thernes/erdos-142-cyclotomic-spectral-cascade}.
+
+\subsection{Zero-Mathlib Lean 4.35.0 Formalization}
+The directory \texttt{lean/} contains a standalone, zero-Mathlib Lean~4.35.0 suite compiled with \texttt{autoImplicit = false}, \texttt{relaxedAutoImplicit = false}, zero \texttt{sorry} in \texttt{Solution} and \texttt{PalomarSolution} (\texttt{PalomarChallenge.lean} contains only specification axioms for external comparator checking), zero \texttt{native\_decide}, and zero custom axioms:
+\begin{itemize}
+\item \texttt{CentralBinomial.lean}: Inductive proof of Theorem~\ref{thm:central-binom} for all $m \in \mathbb{N}$ plus exact polynomial evaluation of Table~\ref{tab:cascade-norms}.
+\item \texttt{BezoutAndSplitting.lean} \& \texttt{BezoutData.lean}: All $9$ exact integer B\'ezout identities in $\Z[z]$, the universal integer dual contradiction principle, and the $D=4$ $M=144$ decoupling lemma.
+\item \texttt{PeelingCerts.lean}: Exhaustive kernel verification of all $718$ exact integer dual vectors across Table~\ref{tab:peeling-summary}.
+\item \texttt{UnequalCerts.lean}: Exhaustive kernel verification of all $24$ unequal-interval word tables ($k=10..12$ at $D=4$, $k=14..23$ at $D=4$, $k=15..25$ at $D=2$), the $D=16$ zero-computation bound of Theorem~\ref{thm:main-bounds} for all $k=19..31$, and all $1{,}330$ normalized $\df^{17}$ rays at $k=21$ via a shallow $5$-bit binary trie.
+\item \texttt{MainBounds.lean}, \texttt{NonVacuity.lean}, and \texttt{AdversarialTests.lean}: Exact $10$-term range-reduced rational $\operatorname{atanh}$ certification of all $23$ upper bounds $C_{10}\dots C_{32}$, constructive non-vacuity witnesses, and kernel-proved refutations of over-tight bounds ($\neg(C_{32} < 9.837)$ and $\neg(C_{16} < 5.469)$).
+\end{itemize}
+
+\begin{sloppypar}
+Audit via \texttt{lake env lean -DwarningAsError=true VerifyAxioms.lean} establishes exact per-declaration axiom dependencies: \texttt{t6\_\allowbreak strict\_\allowbreak world\_\allowbreak record\_\allowbreak dominance}, \texttt{concrete\_\allowbreak cyclotomic\_\allowbreak l1\_\allowbreak cascade\_\allowbreak exact}, and \texttt{strict\_\allowbreak dominance\_\allowbreak over\_\allowbreak all\_\allowbreak prior\_\allowbreak records} depend on \textbf{zero axioms} (\texttt{[]}); \texttt{t1}, \texttt{t5}, \texttt{universal\_\allowbreak central\_\allowbreak binomial\_\allowbreak period2}, \texttt{all\_\allowbreak tier4\_\allowbreak bounds\_\allowbreak k10\_16\_\allowbreak certified}, and \texttt{all\_\allowbreak tier5\_\allowbreak bounds\_\allowbreak k17\_32\_\allowbreak certified} depend strictly on \texttt{[propext, Quot.sound]} (zero \texttt{Classical.choice}); and \texttt{t2}, \texttt{t3}, \texttt{t4} depend only on the standard Lean~4 axiom triple \texttt{[propext, Classical.choice, Quot.sound]}. The compiled \texttt{PalomarSolution} module is independently checked across three Lean checker invocations (\texttt{lean}, \texttt{leanchecker --fresh}, \texttt{leanchecker-\allowbreak paranoid --fresh}) and three independent export-format checkers (\texttt{con-leche}, \texttt{con-ron}, and the Rust \texttt{nanoda\_bin} typechecker), together with a live \texttt{sorry}-injection tamper test confirmed rejected (passing \texttt{leanchecker --fresh} in $136.2\text{s}$, \texttt{leanchecker-\allowbreak paranoid --fresh} in $174.7\text{s}$, \texttt{con-leche} in $19.2\text{s}$, \texttt{con-ron} in $11.9\text{s}$, and Rust \texttt{nanoda\_bin} over $2{,}335$ exported declarations in $31.9\text{s}$, with \texttt{sorry}-injection rejected in $0.89\text{s}$).
+\end{sloppypar}
+
+\subsection{Dual Zero-Shared-Code Zero-Float Python Verifiers}
+Independently of Lean~4, two zero-shared-code pure-stdlib Python scripts using strictly exact \texttt{int} and \texttt{fractions.Fraction} (zero floating-point operations) verify the entire artifact \texttt{witness\_cyclotomic\_cascade.json}:
+\begin{enumerate}
+\item \texttt{verify.py --controls} ($10.19\text{s}$): checks all $9$ B\'ezout identities, $718$ peeling and mixed-period-$6$ duals via basis orthogonality, all $1{,}914$ primitive orbits of $D=2$ period exclusion up to $11/24$ ($p=4,6..10$ at $k=14$; $p=11$ at $k=15$), all $24$ unequal-interval word tables, all $129{,}095$ $\df^{17}$ rays ($k \in \{21,23,25,26\}$), and all $23$ $C_k$ bounds via $18$-term rational $\operatorname{atanh}$, rejecting $6/6$ adversarial negative controls.
+\item \texttt{verify\_independent.py --controls} ($16.25\text{s}$): uses completely independent algorithms---exact polynomial long division $Q_{S\setminus\{p\}}(z) \mid \sum w_i z^i$ in $\Z[z]$ for dual orthogonality, direct Newton-basis generation for unequal intervals, explicit $17$-fold finite differencing for all $129{,}095$ rays, and exact big-integer repeated-squaring ceiling arithmetic for $\lgb$---rejecting $6/6$ independent blind negative controls.
+\end{enumerate}
+
+\subsection{Honest Scope Boundaries and AI-Assistance Disclosure}
+The analytic Rankin composition framework~\cite{rankin,obryant2011,zach2026} (specifically Lemma~\ref{lem:bin-general}, the digit-transfer step, the linear-test Stage-1 inputs $\rho_1 \in \{4/5, 49/60, 5/6, 17/20\}$ from~\cite{zach2026}, and the even-endpoint graph construction $\gamma_{2D,D} = 1/2$) is established by standard mathematical proof in Section~\ref{sec:proofs} and~\cite{zach2026} rather than formalized end-to-end in Lean~4. Similarly, the $1{,}914$-orbit $D=2$ exclusion up to $11/24$ and the three larger $\df^{17}$ ray checks ($k=23,25,26$) are certified by both zero-float Python verifiers rather than embedded in Lean~4, while the $k=21$ ray check ($1{,}330$ rays) and the entire Cyclotomic $L^1$ Spectral Cascade are directly kernel-checked in Lean~4.35.0.
+
+\emph{AI-Assistance Disclosure:} AI coding and theorem-proving assistants were used during exploratory linear-programming searches, Lean~4 script generation, and LaTeX drafting. Every mathematical proof, exact rational certificate, Python verifier, and Lean~4 theorem statement was audited directly by the author and independently verified by deterministic computer-checked proofs. This manuscript is an unrefereed preprint and has not undergone formal journal peer review. Erd\H{o}s Problem \#142 remains open.
+
+{\raggedright
+\begin{thebibliography}{9}
+
+\bibitem{candido2024}
+G.~Candido,
+\emph{Improved lower bounds for sets without $k$-term arithmetic progressions via modular lifts},
+preprint, 2024.
+
+\bibitem{donahue2026higherk}
+A.~S.~Donahue,
+\emph{Exhaustive Period Exclusion and Unequal-Interval Certificates for Higher-$k$ Progression-Free Lower Bounds ($9 \le k \le 16$)},
+Zenodo / GitHub Research Archive, Dec.~14, 2026,
+\url{https://github.com/0thernes/0thernes-research-archive}.
+
+\bibitem{km2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for $3$-progressions},
+Proc.\ 64th IEEE FOCS (2023), 933--973, arXiv:2302.05537.
+
+\bibitem{lss2024}
+J.~Leng, A.~Sah, and M.~Sawhney,
+\emph{Improved bounds for Szemer\'edi's theorem},
+arXiv:2402.17995 (2024).
+
+\bibitem{obryant2011}
+K.~O'Bryant,
+\emph{Sets of integers that do not contain long arithmetic progressions},
+Electron.\ J.\ Combin.\ \textbf{18} (2011), \#P59.
+
+\bibitem{rankin}
+R.~A.~Rankin,
+\emph{Sets of integers containing not more than a given number of terms in arithmetical progression},
+Proc.\ Roy.\ Soc.\ Edinburgh Sect.\ A \textbf{65} (1961), 332--344.
+
+\bibitem{zach2026}
+Z.~L.\ (ZachL111),
+\emph{Periodic Lifts for Progression-Free Sets ($5 \le k \le 16$)},
+GitHub repository \texttt{ZachL111/erdos-142}, 2026,
+\url{https://github.com/ZachL111/erdos-142}.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,40 @@
+module
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Alexander Stephen Donahue
+
+public import Solution
+public import PalomarSolution
+public import NonVacuity
+public import AdversarialTests
+
+#print axioms Solution.t1_universal_central_binomial_and_cascade
+#print axioms Solution.t2_bezout_splitting_dual_and_m144
+#print axioms Solution.t3_all_718_peeling_and_mixed_duals
+#print axioms Solution.t4_unequal_intervals_and_gamma_d16
+#print axioms Solution.t5_headline_tier4_tier5_rational_bounds
+#print axioms Solution.t6_strict_world_record_dominance
+#print axioms CyclotomicCascade.Palomar.target_universal_central_binomial_and_cascade
+#print axioms CyclotomicCascade.Palomar.target_bezout_splitting_dual_and_m144
+#print axioms CyclotomicCascade.Palomar.target_all_718_peeling_and_mixed_duals
+#print axioms CyclotomicCascade.Palomar.target_unequal_intervals_and_gamma_d16
+#print axioms CyclotomicCascade.Palomar.target_headline_tier4_tier5_rational_bounds
+#print axioms CyclotomicCascade.Palomar.target_strict_world_record_dominance
+#print axioms CyclotomicCascade.CentralBinomial.universal_central_binomial_period2
+#print axioms CyclotomicCascade.CentralBinomial.concrete_cyclotomic_l1_cascade_exact
+#print axioms CyclotomicCascade.BezoutAndSplitting.dual_contradiction_principle
+#print axioms CyclotomicCascade.BezoutAndSplitting.d4_period6_unimodular_decoupling
+#print axioms CyclotomicCascade.BezoutData.all_9_bezout_identities_verified
+#print axioms CyclotomicCascade.MainBounds.all_tier4_bounds_k10_16_certified
+#print axioms CyclotomicCascade.MainBounds.all_tier5_bounds_k17_32_certified
+#print axioms CyclotomicCascade.MainBounds.strict_dominance_over_all_prior_records
+#print axioms CyclotomicCascade.UnequalCerts.verified_d4_p2_k10
+#print axioms CyclotomicCascade.UnequalCerts.verified_d4_p2_k12
+#print axioms CyclotomicCascade.UnequalCerts.verified_d4_p3_k16
+#print axioms CyclotomicCascade.UnequalCerts.verified_d4_p3_k21
+#print axioms CyclotomicCascade.UnequalCerts.verified_d2_p5_k16
+#print axioms CyclotomicCascade.UnequalCerts.verified_d2_p5_k25
+#print axioms CyclotomicCascade.UnequalCerts.verified_k21_delta17_1330_rays
+#print axioms CyclotomicCascade.NonVacuity.nonvac_central_binomial_d8
+#print axioms CyclotomicCascade.NonVacuity.nonvac_dual_hypotheses_satisfiable
+#print axioms CyclotomicCascade.AdversarialTests.refutes_over_tight_c32_target
+#print axioms CyclotomicCascade.AdversarialTests.refutes_over_tight_c16_target

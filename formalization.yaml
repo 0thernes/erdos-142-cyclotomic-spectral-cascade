@@ -1,0 +1,27 @@
+schema_version: "0.4"
+title: "Cyclotomic L^1 Spectral Cascade for Rankin-Type AP-Free Lower Bounds (Erdos Problem #142)"
+description: "Constructive zero-Mathlib Lean 4.35.0 formalization of the Universal Central-Binomial Period-2 Theorem (for all even degrees D = 2m >= 2), Cyclotomic Unimodular Splitting via exact integer Bezout identities, exact integer dual prime-peeling cascade for D=4 and D=8, M=144 period-6 decoupling, exhaustive unequal-interval word tables (k=10..25), D=16 thin-set exponents, and zero-float atanh certification of all 23 sharpened Tier-4 (k=10..16, C_16 < 5.469281) and Tier-5 (k=17..32, C_32 < 9.837145 < 10) bounds."
+authors:
+  - name: "Alexander Stephen Donahue"
+    orcid: "0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+license: "Apache-2.0"
+lean_version: "leanprover/lean4:v4.35.0"
+root_dir: "lean"
+challenge_module: "PalomarChallenge"
+solution_module: "PalomarSolution"
+targets:
+  - "CyclotomicCascade.Palomar.target_universal_central_binomial_and_cascade"
+  - "CyclotomicCascade.Palomar.target_bezout_splitting_dual_and_m144"
+  - "CyclotomicCascade.Palomar.target_all_718_peeling_and_mixed_duals"
+  - "CyclotomicCascade.Palomar.target_unequal_intervals_and_gamma_d16"
+  - "CyclotomicCascade.Palomar.target_headline_tier4_tier5_rational_bounds"
+  - "CyclotomicCascade.Palomar.target_strict_world_record_dominance"
+permitted_axioms:
+  - "propext"
+  - "Classical.choice"
+  - "Quot.sound"
+source:
+  kind: "preprint"
+  notes: "Accompanied by dual zero-shared-code zero-float pure-stdlib Python Fraction verifiers (verify.py --controls and verify_independent.py --controls; 12/12 adversarial negative controls rejected). Unrefereed research preprint (not peer reviewed); Erdos Problem #142 remains open."
