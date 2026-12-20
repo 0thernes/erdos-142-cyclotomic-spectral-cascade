@@ -70,3 +70,14 @@ Requires Tectonic (`tectonic`) or any standard TeX Live distribution:
 ```bash
 sha256sum -c CHECKSUMS.sha256
 ```
+
+## Verify the tracked tree
+
+Use a clean Linux checkout of the revision you intend to test. Run these commands from the repository root before rebuilding any artifacts.
+
+```bash
+set -euo pipefail
+git ls-files -z -- ':!CHECKSUMS.sha256' | LC_ALL=C sort -z | xargs -0 -r sha256sum -- | diff -u CHECKSUMS.sha256 -
+```
+
+The comparison includes every tracked file except `CHECKSUMS.sha256` itself. A missing, duplicate, extra or altered entry changes the output. An empty diff and exit code zero mean that the contents agree. Verify the commit independently to establish provenance.

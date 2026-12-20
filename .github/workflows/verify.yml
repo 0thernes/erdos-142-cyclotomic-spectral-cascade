@@ -14,7 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tracked file coverage and SHA-256 before building
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- ':!CHECKSUMS.sha256' | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$RUNNER_TEMP/tracked.sha256"
+          diff -u CHECKSUMS.sha256 "$RUNNER_TEMP/tracked.sha256"
+          sha256sum --strict --check CHECKSUMS.sha256
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -57,6 +67,3 @@ jobs:
           else
             test "$?" -eq 1
           fi
-
-      - name: Verify SHA-256 Checksums
-        run: sha256sum -c CHECKSUMS.sha256
