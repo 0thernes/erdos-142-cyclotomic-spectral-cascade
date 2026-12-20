@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,6 +36,11 @@ TARGET_DECLS = [
 
 
 def run_cmd(cmd, cwd, env, timeout=1800, stdout_file=None):
+    # Windows resolves an executable before applying the child environment.
+    binary = shutil.which(cmd[0], path=env["PATH"])
+    if binary is None:
+        raise FileNotFoundError(f"Checker unavailable on the selected toolchain path: {cmd[0]}")
+    cmd = [binary, *cmd[1:]]
     t0 = time.time()
     if stdout_file is not None:
         with open(stdout_file, "wb") as fh:
@@ -70,11 +76,14 @@ def main() -> int:
     build_lib = ROOT / ".lake" / "build" / "lib" / "lean"
     env["LEAN_PATH"] = os.pathsep.join([str(build_lib), str(prefix / "lib" / "lean")])
 
-    version = subprocess.check_output(["lean", "--version"], cwd=ROOT, env=env, text=True)
+    lean = shutil.which("lean", path=env["PATH"])
+    if lean is None:
+        raise FileNotFoundError("Lean unavailable on the selected toolchain path")
+    version = subprocess.check_output([lean, "--version"], cwd=ROOT, env=env, text=True)
     if "version 4.35.0," not in version:
         raise RuntimeError("Expected Lean 4.35.0")
     if sys.argv[1:]:
-        control = check_tamper("lean", env)
+        control = check_tamper(lean, env)
         print(json.dumps(control, ensure_ascii=True))
         return 0 if control["ok"] else 1
 
@@ -169,7 +178,7 @@ def main() -> int:
         if rc != 0:
             print(out[:400] + "\n" + err[:400])
 
-        results["8_live_tamper_rejected"] = check_tamper("lean", env)
+        results["8_live_tamper_rejected"] = check_tamper(lean, env)
 
     skipped = results["note_lean4lean"].get("skipped", False)
     required = [v for k, v in results.items() if k != "note_lean4lean" or not skipped]
