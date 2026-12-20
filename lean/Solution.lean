@@ -28,17 +28,7 @@ theorem t2_bezout_splitting_dual_and_m144 : T2_Prop :=
    d4_period6_unimodular_decoupling.1, d4_period6_unimodular_decoupling.2.1⟩
 
 theorem t3_all_718_peeling_and_mixed_duals : T3_Prop :=
-  ⟨verified_D4_peel_p3_from_23_k9.2,
-   verified_D4_peel_p5_from_235_k13.2,
-   verified_D4_peel_p5_from_235_k15.2,
-   verified_D4_peel_p7_from_2357_k19.2,
-   verified_D4_peel_p7_from_2357_k20.2,
-   verified_D8_peel_p3_from_23_k17.2,
-   verified_D8_peel_p5_from_235_k17.2,
-   verified_D8_peel_p5_from_235_k23.2,
-   verified_D8_peel_p7_from_2357_k23.2,
-   verified_D4_mixed_p6_k14_cap_1_6.2,
-   verified_D4_mixed_p6_k18_cap_25_144.2⟩
+  all_peeling_and_mixed_verified.2
 
 theorem t4_unequal_intervals_and_gamma_d16 : T4_Prop := by
   rcases prop_thin_d16_all_k19_31 with ⟨h19, _, _, _, _, _, _, _, h27, _, _, _, h31⟩

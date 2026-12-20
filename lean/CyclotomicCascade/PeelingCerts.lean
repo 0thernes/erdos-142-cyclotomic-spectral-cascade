@@ -261,7 +261,52 @@ theorem verified_D4_mixed_p6_k18_cap_25_144 :
     (certs_D4_mixed_p6_k18_cap_25_144.length = 12) ∧
     verifyMixedP6Family 18 25 144 certs_D4_mixed_p6_k18_cap_25_144 = true := by decide
 
-theorem all_peeling_and_mixed_verified : True := trivial
+/-- Count the actual stored dual vectors in a peeling family. -/
+def shiftCount (family : List OrbitCert) : Nat :=
+  family.foldl (fun n c => n + c.shiftDuals.length) 0
+
+def peelingDuals : Nat :=
+  shiftCount certs_D4_peel_p3_from_23_k9 +
+  shiftCount certs_D4_peel_p5_from_235_k13 +
+  shiftCount certs_D4_peel_p5_from_235_k15 +
+  shiftCount certs_D4_peel_p7_from_2357_k19 +
+  shiftCount certs_D4_peel_p7_from_2357_k20 +
+  shiftCount certs_D8_peel_p3_from_23_k17 +
+  shiftCount certs_D8_peel_p5_from_235_k17 +
+  shiftCount certs_D8_peel_p5_from_235_k23 +
+  shiftCount certs_D8_peel_p7_from_2357_k23
+
+def mixedDuals : Nat :=
+  certs_D4_mixed_p6_k14_cap_1_6.length +
+  certs_D4_mixed_p6_k18_cap_25_144.length
+
+/-- Certify the list sizes separately from the universal Boolean checks.
+The count concerns stored entries. Orbit exhaustiveness is a separate test. -/
+theorem all_peeling_and_mixed_verified :
+    (peelingDuals = 694 ∧ mixedDuals = 24 ∧ peelingDuals + mixedDuals = 718) ∧
+    ((verifyPeelingFamily 4 3 9 [2] 1 9 certs_D4_peel_p3_from_23_k9 = true) ∧
+     (verifyPeelingFamily 4 5 13 [2, 3] 1 6 certs_D4_peel_p5_from_235_k13 = true) ∧
+     (verifyPeelingFamily 4 5 15 [2, 3] 1 5 certs_D4_peel_p5_from_235_k15 = true) ∧
+     (verifyPeelingFamily 4 7 19 [2, 3, 5] 25 144 certs_D4_peel_p7_from_2357_k19 = true) ∧
+     (verifyPeelingFamily 4 7 20 [2, 3, 5] 1 5 certs_D4_peel_p7_from_2357_k20 = true) ∧
+     (verifyPeelingFamily 8 3 17 [2] 1 81 certs_D8_peel_p3_from_23_k17 = true) ∧
+     (verifyPeelingFamily 8 5 17 [2, 3] 1 57 certs_D8_peel_p5_from_235_k17 = true) ∧
+     (verifyPeelingFamily 8 5 23 [2, 3] 1 42 certs_D8_peel_p5_from_235_k23 = true) ∧
+     (verifyPeelingFamily 8 7 23 [2, 3, 5] 1 42 certs_D8_peel_p7_from_2357_k23 = true) ∧
+     (verifyMixedP6Family 14 1 6 certs_D4_mixed_p6_k14_cap_1_6 = true) ∧
+     (verifyMixedP6Family 18 25 144 certs_D4_mixed_p6_k18_cap_25_144 = true)) := by
+  refine ⟨by decide, ?_⟩
+  exact ⟨verified_D4_peel_p3_from_23_k9.2,
+         verified_D4_peel_p5_from_235_k13.2,
+         verified_D4_peel_p5_from_235_k15.2,
+         verified_D4_peel_p7_from_2357_k19.2,
+         verified_D4_peel_p7_from_2357_k20.2,
+         verified_D8_peel_p3_from_23_k17.2,
+         verified_D8_peel_p5_from_235_k17.2,
+         verified_D8_peel_p5_from_235_k23.2,
+         verified_D8_peel_p7_from_2357_k23.2,
+         verified_D4_mixed_p6_k14_cap_1_6.2,
+         verified_D4_mixed_p6_k18_cap_25_144.2⟩
 
 end CyclotomicCascade.PeelingCerts
 

@@ -32,6 +32,27 @@ Requires `elan` / Lean `v4.35.0` (automatically selected via `lean/lean-toolchai
 (cd lean && lake build && lake env lean -DwarningAsError=true VerifyAxioms.lean)
 ```
 
+### T3 replay and falsification
+
+After the build, run these commands from the repository root.
+
+```sh
+python lean/run_multi_kernel_audit.py --controls-only
+(cd lean && lake env python3 -B check_t3.py)
+```
+
+Lean must first accept a clean theorem and reject the placeholder for the
+specific expected reason. The [T3 probe](lean/T3Audit.lean) then checks
+694 peeling duals, 24 mixed duals, their sum and the eleven test parameters.
+The two altered probes must fail at the appropriate projections. A crashed
+compiler or a missing import fails the test. See the [scope of the checks](STATEMENT_FIDELITY.md).
+
+The optional multi-kernel driver writes a new result under
+`lean/.lake/build/MULTI_KERNEL_CURRENT.json` and preserves the archived
+`lean/MULTI_KERNEL_AUDIT.json`. Check the completion flag and each result.
+An incompatible lean4lean header is recorded as a skip. The nanoda
+allowlist contains propext, Classical.choice and Quot.sound.
+
 The December 20 replay used the build and strict audit above. The previous multi-checker run applies to the December 16 version only. Optional full multi-checker audit (when `leanchecker`, `leanchecker-paranoid`, `leanexport`, `con-leche`, `con-ron`, and `nanoda_bin` are installed alongside Lean 4.35.0):
 
 ```bash

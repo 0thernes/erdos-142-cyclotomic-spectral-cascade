@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   verify-python-and-lean:
     runs-on: ubuntu-latest
@@ -40,10 +43,20 @@ jobs:
         run: |
           lake env lean -DwarningAsError=true VerifyAxioms.lean
 
+      - name: Verify the stored dual counts and reject changed statements
+        working-directory: lean
+        run: |
+          python3 -B run_multi_kernel_audit.py --controls-only
+          lake env python3 -B check_t3.py
+
       - name: Verify Zero sorry in Solution / CyclotomicCascade / NonVacuity / AdversarialTests
         working-directory: lean
         run: |
-          ! grep -rnE '\b(sorry|admit|native_decide)\b' CyclotomicCascade Solution.lean PalomarSolution.lean NonVacuity.lean AdversarialTests.lean
+          if grep -rnE '\b(sorry|admit|native_decide)\b' CyclotomicCascade Solution.lean PalomarSolution.lean NonVacuity.lean AdversarialTests.lean T3Audit.lean; then
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
 
       - name: Verify SHA-256 Checksums
         run: sha256sum -c CHECKSUMS.sha256
