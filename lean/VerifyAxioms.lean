@@ -34,6 +34,12 @@ public import AdversarialTests
 #print axioms CyclotomicCascade.UnequalCerts.verified_d2_p5_k16
 #print axioms CyclotomicCascade.UnequalCerts.verified_d2_p5_k25
 #print axioms CyclotomicCascade.UnequalCerts.verified_k21_delta17_1330_rays
+#print axioms CyclotomicCascade.UnequalCerts.prop_thin_d16_all_k19_31
+#print axioms CyclotomicCascade.UnequalCerts.rankOneBoundary
+#print axioms CyclotomicCascade.UnequalCerts.sevenBlocks
+#print axioms CyclotomicCascade.UnequalCerts.sixBlocks
+#print axioms CyclotomicCascade.UnequalCerts.fiveBlocks
+#print axioms CyclotomicCascade.UnequalCerts.fiveBlocksLong
 #print axioms CyclotomicCascade.NonVacuity.nonvac_central_binomial_d8
 #print axioms CyclotomicCascade.NonVacuity.nonvac_dual_hypotheses_satisfiable
 #print axioms CyclotomicCascade.AdversarialTests.refutes_over_tight_c32_target

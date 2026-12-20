@@ -357,9 +357,32 @@ def verify_blind_all(doc, inject_ray_dup=False):
             if sum(Fraction(1, 16) + alpha * c for c in caps) / m != Fraction(s3["rho"]):
                 raise ValueError(f"Blind Stage3 p2 rho mismatch k={k}")
 
-    # 7. Independent Delta^17 ray check (using direct 17-fold differencing of 0/1 indicator!)
+    # 7. Derive exceptions independently using integer inequalities.
+    # Generate sorted tuples directly and filter on their total and support.
+    from itertools import combinations_with_replacement
+    families = {(21, 3), (22, 3), (23, 4), (23, 5),
+                (24, 4), (24, 5), (25, 5), (26, 5)}
+    shapes = {}
+    for k in range(19, 32):
+        bound = Fraction(doc["records"][str(k)]["gamma"])
+        for r in range(3, k + 1):
+            for t in range(1, min(r - 1, k - 16)):
+                m = -((16 - k) // (t + 1))
+                if (r - t - 1) * m > 16 or (r - t - 1) * bound.denominator <= (r - 1) * bound.numerator:
+                    continue
+                if t != 1 or not 5 <= r <= 7:
+                    raise ValueError(f"Unexpected exception {(k, t, r)}")
+                shapes[k, r] = 0
+                for parts in combinations_with_replacement(range(1, k-r+2), r):
+                    if sum(parts) != k or sum(parts[2:]) > 16:
+                        continue
+                    shapes[k, r] += 1
+                    if not any(parts.count(d) >= 2 for n, d in families if n == k):
+                        raise ValueError(f"No direction test covers {parts}")
+    if len(shapes) != 8 or sum(shapes.values()) != 23 or not all(shapes.values()):
+        raise ValueError(f"Unexpected block counts: {shapes}")
     rays_checked = 0
-    for k, sz in [(21, 3), (23, 4), (25, 5), (26, 5)]:
+    for k, sz in sorted(families):
         seen = set()
         for sub in combinations(range(k), sz):
             seq = [1 if i in sub else 0 for i in range(k)]
@@ -372,12 +395,17 @@ def verify_blind_all(doc, inject_ray_dup=False):
             for x in seq: g = gcd(g, abs(x))
             s = 1 if next(x for x in seq if x != 0) > 0 else -1
             key = tuple(s * (x // g) for x in seq)
-            if inject_ray_dup and k == 21 and rays_checked == 7:
+            if inject_ray_dup and (k, sz) == (24, 5) and len(seen) == 7:
                 key = next(iter(seen))
             if key in seen:
                 raise ValueError(f"Blind Delta^17 duplicate ray at k={k} sub={sub}")
             seen.add(key)
             rays_checked += 1
+
+        if len(seen) != comb(k, sz):
+            raise ValueError(f"Incomplete direction check at k={k}, size={sz}")
+    if rays_checked != 217414:
+        raise ValueError(f"Incorrect total direction count {rays_checked}")
 
     # 8. Independent big-int repeated-squaring log2 certification of ALL 23 C_k bounds!
     for k in range(10, 33):

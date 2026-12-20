@@ -1,3 +1,17 @@
+CORRECTION REPLAY, 2026-12-20
+The new replay covers the corrected sources in this checkout.
+Both Python programs passed with 718 duals, 1,914 orbits, 217,414
+indicators in eight separate families, 23 bounds and 6/6 rejected
+negative controls per program. The new size-five collision controls
+were rejected at k=23 and k=24 respectively.
+Lean 4.35.0 completed 21 build jobs. The strict VerifyAxioms.lean
+audit printed only standard dependencies for the listed declarations.
+The eight rank-one exceptions require the paper argument and the
+finite direction tests. Lean checks the k=21 directions only.
+See REPLICATION.md for commands and CHECKSUMS.sha256 for current files.
+
+HISTORICAL RECEIPT (original version only, including checker and PDF data)
+
 VERIFICATION RECEIPT — erdos-142-cyclotomic-spectral-cascade (v1.0.0, 2026-12-16)
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
 Status: Unrefereed research preprint (not peer reviewed). Erdos Problem #142 remains open.

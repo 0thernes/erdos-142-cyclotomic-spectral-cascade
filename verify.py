@@ -517,33 +517,48 @@ def check_delta17_distinct_rays(k, sz, inject_collision=False):
     return count
 
 
+def ordered_sizes(n, r, low=1):
+    """Sorted block sizes with total n and r nonempty blocks."""
+    if r == 1:
+        if n >= low:
+            yield (n,)
+        return
+    for first in range(low, n // r + 1):
+        for tail in ordered_sizes(n - first, r - 1, first):
+            yield (first,) + tail
+
+
 def verify_gamma_tier5(data, inject_collision=False):
-    # Verify zero-comp formula and finite rank-1 exclusions for ALL k = 19..31
-    # Expected finite exclusions: (21, 3), (23, 4), (25, 5), (26, 5)
-    ray_counts = {}
-    for k, sz in [(21, 3), (23, 4), (25, 5), (26, 5)]:
-        ray_counts[(k, sz)] = check_delta17_distinct_rays(k, sz, inject_collision=(inject_collision and k == 21))
-    # Verify exact Proposition prop:thin bound for every k = 19..31
-    D = 16
+    # A successful exclusion at r_max says nothing about smaller exceptional r.
+    cases = {}
+    families = set()
     for k in range(19, 32):
-        g_claimed = F(data["records"][str(k)]["gamma"])
-        for t in range(1, k - D):
-            m_min = ceil((k - D) / (t + 1))
-            r_max = t + 1 + D // m_min
-            if r_max < t + 2:
-                continue
-            g_pair = F(r_max - t - 1, r_max - 1)
-            if g_pair > g_claimed:
-                # Must be one of the rank-1 (t=1) excluded cases (or monotonicity from k-1)!
-                if not (t == 1 and k in (21, 22, 23, 24, 25, 26)):
-                    raise ValueError(f"Gamma k={k}: unhandled (t={t}, r={r_max}) gives {g_pair} > {g_claimed}!")
-                # Verify monotonicity/block-size pigeonhole guarantees >= 2 blocks of size sz!
-                if k in (21, 22) and r_max != 7:
-                    raise ValueError(f"Unexpected r_max={r_max} at k={k}")
-                if k in (23, 24) and r_max != 6:
-                    raise ValueError(f"Unexpected r_max={r_max} at k={k}")
-                if k in (25, 26) and r_max != 5:
-                    raise ValueError(f"Unexpected r_max={r_max} at k={k}")
+        gamma = F(data["records"][str(k)]["gamma"])
+        for t in range(1, k - 16):
+            m = (k - 16 + t) // (t + 1)
+            for r in range(t + 2, t + 2 + 16 // m):
+                if F(r - t - 1, r - 1) <= gamma:
+                    continue
+                if t != 1:
+                    raise ValueError(f"Unhandled rank {t} at k={k}, r={r}")
+                sizes = [s for s in ordered_sizes(k, r) if s[0] + s[1] >= k - 16]
+                cases[k, r] = len(sizes)
+                for s in sizes:
+                    pair = next((a for a, b in zip(s, s[1:]) if a == b and a in (3, 4, 5)), None)
+                    if pair is None:
+                        raise ValueError(f"No repeated test size at k={k}: {s}")
+                    families.add((k, pair))
+    expected = {(21, 7), (22, 7), (23, 5), (23, 6), (24, 5), (24, 6), (25, 5), (26, 5)}
+    if set(cases) != expected or sum(cases.values()) != 23:
+        raise ValueError(f"Unexpected rank-one support cases: {cases}")
+    ray_counts = {}
+    for k, sz in sorted(families):
+        count = check_delta17_distinct_rays(k, sz, inject_collision and (k, sz) == (23, 5))
+        if count != comb(k, sz):
+            raise ValueError(f"Incomplete subset family {(k, sz)}")
+        ray_counts[k, sz] = count
+    if len(ray_counts) != 8 or sum(ray_counts.values()) != 217414:
+        raise ValueError(f"Unexpected direction coverage: {ray_counts}")
     return ray_counts
 
 
@@ -641,7 +656,7 @@ def run_negative_controls(data):
     except ValueError as e:
         controls.append(("C4_infeasible_d4_cap", True, str(e)))
 
-    # Control 5: Inject proportional Delta^17 ray collision at k=21
+    # Control 5: Inject proportional Delta^17 ray collision at k=23, size 5
     try:
         verify_gamma_tier5(data, inject_collision=True)
         raise AssertionError("Control 5 FAILED to catch Delta^17 collision!")

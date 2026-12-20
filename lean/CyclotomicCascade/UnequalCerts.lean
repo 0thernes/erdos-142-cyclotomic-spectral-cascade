@@ -395,15 +395,58 @@ theorem verified_d2_p5_k25 : verifyStage2D2P5_1124 25 [(1, 1), (1, 1), (1, 1), (
 -- ============================================================================
 -- D. D=16 THIN-SET EXPONENTS (Proposition prop:thin for k=19..31 + k=21 1,330 rays)
 -- ============================================================================
+/-- Only these eight triples need the separate direction test. -/
+def requiresDirections (k t r : Nat) : Bool :=
+  t == 1 && (((k == 21 || k == 22) && r == 7) ||
+    ((k == 23 || k == 24) && (r == 5 || r == 6)) ||
+    ((k == 25 || k == 26) && r == 5))
+
+/-- Every r, including those strictly below the pigeonhole bound, is tested.
+The Boolean flag delegates only the listed triples to the direction argument. -/
 def checkPropThinD16 (k : Nat) (gNum gDen : Nat) (allowRank1 : Bool) : Bool :=
+  k ≥ 19 && k ≤ 31 && 0 < gDen && gNum ≤ gDen &&
   (List.range (k - 17)).all (fun t0 =>
     let t := t0 + 1
-    if allowRank1 && t == 1 then true
-    else
-      let mMin := (k - 16 + t) / (t + 1)
-      let rMax := t + 1 + 16 / mMin
-      if rMax < t + 2 then true
-      else (rMax - t - 1) * gDen ≤ gNum * (rMax - 1))
+    let mMin := (k - 16 + t) / (t + 1)
+    let rMax := t + 1 + 16 / mMin
+    (List.range (rMax - (t + 1))).all (fun offset =>
+      let r := t + 2 + offset
+      decide ((r - t - 1) * gDen ≤ gNum * (r - 1)) ||
+        (allowRank1 && requiresDirections k t r)))
+
+theorem rankOneBoundary :
+    checkPropThinD16 23 8 11 false = false ∧
+    checkPropThinD16 24 8 11 false = false ∧
+    checkPropThinD16 23 6 10 true = false ∧
+    checkPropThinD16 24 6 10 true = false ∧
+    checkPropThinD16 23 8 0 true = false := by decide
+
+/-- The support condition is supplied by the rational rank argument in the paper. -/
+theorem sevenBlocks {k a b c d e f g : Nat} (hk : k = 21 ∨ k = 22)
+    (ha : 0 < a) (ab : a ≤ b) (bc : b ≤ c) (cd : c ≤ d)
+    (de : d ≤ e) (ef : e ≤ f) (fg : f ≤ g)
+    (total : a+b+c+d+e+f+g = k) (support : k ≤ a+b+16) :
+    b = 3 ∧ c = 3 := by omega
+
+theorem sixBlocks {k a b c d e f : Nat} (hk : k = 23 ∨ k = 24)
+    (ha : 0 < a) (ab : a ≤ b) (bc : b ≤ c) (cd : c ≤ d) (de : d ≤ e) (ef : e ≤ f)
+    (total : a+b+c+d+e+f = k) (support : k ≤ a+b+16) :
+    b = 4 ∧ c = 4 := by omega
+
+def repeatedFourOrFive (a b : Nat) : Prop := a = b ∧ (a = 4 ∨ a = 5)
+
+theorem fiveBlocks {k a b c d e : Nat} (hk : k = 23 ∨ k = 24)
+    (ha : 0 < a) (ab : a ≤ b) (bc : b ≤ c) (cd : c ≤ d) (de : d ≤ e)
+    (total : a+b+c+d+e = k) (support : k ≤ a+b+16) :
+    repeatedFourOrFive a b ∨ repeatedFourOrFive b c ∨
+    repeatedFourOrFive c d ∨ repeatedFourOrFive d e := by
+  unfold repeatedFourOrFive
+  omega
+
+theorem fiveBlocksLong {k a b c d e : Nat} (hk : k = 25 ∨ k = 26)
+    (ha : 0 < a) (ab : a ≤ b) (bc : b ≤ c) (cd : c ≤ d) (de : d ≤ e)
+    (total : a+b+c+d+e = k) (support : k ≤ a+b+16) :
+    b = 5 ∧ c = 5 := by omega
 
 theorem prop_thin_d16_all_k19_31 :
     checkPropThinD16 19 8 9 false = true ∧

@@ -1,5 +1,5 @@
 name = "cyclotomic_spectral_cascade"
-version = "1.0.0"
+version = "1.0.1"
 defaultTargets = ["CyclotomicCascade", "Solution", "PalomarSolution", "NonVacuity", "AdversarialTests", "VerifyAxioms"]
 
 [leanOptions]

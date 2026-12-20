@@ -33,12 +33,13 @@ Progression-Free Lower Bounds on Erd\H{o}s Problem \#142}
 \email{0\_0@0thernes.art}
 \urladdr{https://orcid.org/0009-0006-8168-9648}
 
-\date{December 16, 2026}
+\date{December 16, 2026, revised December 20, 2026}
 
 \subjclass[2020]{Primary 11B25, 11B30; Secondary 11C08, 68V15}
 \keywords{Erd\H{o}s Problem \#142, arithmetic progressions, Rankin construction, cyclotomic polynomials, periodic lifts, Lean 4 formal verification}
 
 \begin{document}
+\raggedbottom
 
 \begin{abstract}
 Let $r_k(N)$ denote the maximum cardinality of a subset of $\{0,1,\dots,N-1\}$ containing no nonconstant $k$-term arithmetic progression, and write $r_k(N) \ge N \cdot 2^{-(C_k + o(1))(\lgb N)^{1/n}}$ with $n = \lceil \lgb k \rceil$ and $\lgb = \log_2$. We introduce the \emph{Cyclotomic $L^1$ Spectral Cascade}, a systematic operator-annihilation and unimodular prime-peeling framework for circle-polynomial digit lifts of arbitrary even degree $D$. By multiplying the difference operator $\df^{D+1}$ by squarefree prime cyclotomic products $\Phi_S(E) = \prod_{p \in S}\Phi_p(E)$, we slash the positive-coefficient $L^1$ norm $L(D,S) = \frac{1}{2}\|(z-1)^{D+1}\Phi_S(z)\|_1$ far below both O'Bryant's $2^D$ baseline and shortest-gap periodic-lift thresholds, and then inductively peel off each odd-prime frequency $u_p$ via unimodular B\'ezout splitting ($\Res(\Phi_p,\Phi_q) = \pm 1$) and exact integer dual certificates orthogonal to $\ker(Q_{S\setminus\{p\}})$.
@@ -51,7 +52,7 @@ Our main results are fourfold:
 \item \emph{First Complete Sharpened Tier-5 Table ($k = 17..32$, $n=5$):} Combining our quartic and octic cascades with disjoint-root quadratic lifting ($\rho_2 = 11/24$ for $k \ge 26$) and sharpened $D=16$ thin-set exponents $\gamma_{k,16}$, we reduce O'Bryant's uniform Tier-5 constant $20.000000$ across all sixteen lengths, reaching $C_{17} < 12.809294$, $C_{26..31} < 10.419738$, and breaking the $10.0$ barrier at $C_{32} < 9.837145$ ($-50.81\%$ relative to O'Bryant).
 \end{enumerate}
 
-All core combinatorial theorems, exact B\'ezout identities, $718$ integer dual peeling certificates, $24$ exhaustive unequal-interval word tables, $D=16$ thin-set bounds, and all $23$ zero-float rational $\operatorname{atanh}$ upper bounds $C_{10}\dots C_{32}$ are formally verified in zero-Mathlib Lean~4.35.0 across multiple independent checkers and cross-checked by two zero-shared-code pure-stdlib zero-float Python \texttt{Fraction} verifiers ($12/12$ adversarial negative controls rejected). This work is an unrefereed research preprint (not peer reviewed); Erd\H{o}s Problem \#142 itself remains open.
+Lean~4.35.0 checks the integer B\'ezout identities, $718$ dual certificates, $24$ unequal-interval tables, and rational tests for $23$ upper bounds. For $D=16$, Lean checks rank arithmetic, block-size implications and one of eight direction families. Two Python verifiers check all eight. The analytic composition remains a paper argument. This is an unrefereed preprint. Erd\H{o}s Problem \#142 remains open.
 \end{abstract}
 
 \maketitle
@@ -256,12 +257,35 @@ Certificate Family & $D$ & $S_{\mathrm{prev}}$ & Peeled & $k$ & Cap $\rho_{\math
 
 Below the direct sum-of-squares thresholds ($k < 26$ at $D=2$, $k < 24$ at $D=4$), we combine our upgraded spectral caps $U_{\max}$ with the unequal-interval alphabet $A = \bigcup_{p=0}^{m-1}(\frac{p}{m} + \frac{1}{m}[0, U_p))$ of~\cite{zach2026,donahue2026higherk}, where $U_p = U_{\mathrm{base}} + (U_{\max} - U_{\mathrm{base}}) s_p$ and linear-sum binning eliminates the remaining period-$3$ (at $D=4$, $m=3$, $1 \le |J| \le 2$) or period-$5$ (at $D=2$, $m=5$, $1 \le |J| \le 4$) residue component.
 
-For the Tier-5 terminal stage ($D=16$, $17 \le k \le 32$), we extend the thin-set equality-partition bound of~\cite[Lemma~7.1, Proposition~7.2]{zach2026} using the prime $p = 19$ ($16 + 2 \le 19 \le k$), which immediately enforces rank $t \ge 1$ for all $k \ge 19$. The zero-computation pigeonhole bound $r \le t + 1 + \lfloor 16 / \lceil (k-16)/(t+1) \rceil \rfloor$ yields $\gamma_{19,16} = \gamma_{20,16} = 8/9$ and $\gamma_{27..31,16} = 2/3$ outright, while~\cite[Proposition~7.3]{zach2026} gives $\gamma_{32,16} = 1/2$ at the even endpoint $k = 2D = 32$. At the four intermediate lengths $k \in \{21, 23, 25, 26\}$, only a single rank-1 ($t=1$) exception occurs:
-\begin{itemize}
-\item $k=21$ ($r=7$, every partition contains $\ge 3$ blocks of size $3$): all $\binom{21}{3} = 1{,}330$ subsets have nonzero, pairwise non-proportional $\df^{17}$ indicator vectors, giving $\gamma_{21,16} = \gamma_{22,16} = 4/5$ (machine-checked directly in Lean~4.35.0 and both Python verifiers).
-\item $k=23$ ($r=6$, unique partition $(3,4,4,4,4,4)$): all $\binom{23}{4} = 8{,}855$ rays are nonzero and pairwise distinct, giving $\gamma_{23,16} = \gamma_{24,16} = 8/11$ (verified by both zero-float Python verifiers).
-\item $k=25$ ($r=5$, $\ge 3$ blocks of size $5$) and $k=26$ ($r=5$, unique partition $(5,5,5,5,6)$): all $\binom{25}{5} = 53{,}130$ and $\binom{26}{5} = 65{,}780$ rays are nonzero and pairwise distinct, giving $\gamma_{25,16} = 5/7$ and $\gamma_{26,16} = 2/3$ (verified by both zero-float Python verifiers).
-\end{itemize}
+\subsection{Terminal exponents and rank-one exclusions}
+For $D=16$ and $19\le k\le31$, consider a nonconstant equality partition of $\{0,\ldots,k-1\}$ into $r$ blocks of sizes $a_1\le\cdots\le a_r$. Let $t$ be the rational rank of the columns $\df^{17}{\bf 1}_B$ indexed by the blocks $B$. The equality-partition criterion of~\cite[Lemma~7.1, Proposition~7.2]{zach2026} requires us to bound $(r-t-1)/(r-1)$ by the proposed $\gamma$. Since the columns sum to zero, $t\le r-1$. The case $r=t+1$ contributes zero.
+
+We have $1\le t\le k-17$. Indeed, a zero column would make its indicator a polynomial of degree at most $16$ on the interval. Interpolation on the first $17$ points gives coefficients with denominators prime to $19$. Summing the polynomial over the first $19$ points gives zero modulo $19$ by the power sums in $\Z/19\Z$. Thus the indicator is constant there and hence everywhere, which is impossible for a proper nonempty block.
+
+The first $t+1$ columns are dependent. A nontrivial dependence gives a nonzero linear combination of their disjoint indicators in the kernel of $\df^{17}$. This polynomial of degree at most $16$ has at most $16$ zeros, so $a_1+\cdots+a_{t+1}\ge k-16$. Each remaining block has size at least $m=\lceil(k-16)/(t+1)\rceil$, whence
+\[
+ t+2\le r\le t+1+\lfloor16/m\rfloor
+\]
+for positive contributions. We check every integer in this interval. At $k=23,24$ both $r=5$ and $r=6$ with $t=1$ exceed $8/11$, since $3/4$ and $4/5$ both do. Excluding six blocks alone leaves the five-block case open.
+
+All remaining pairs $(k,r)$ require testing only at rank one. The table lists all $23$ sorted size tuples by count, subject to $a_1+a_2\ge k-16$ and total $k$. Each tuple contains two blocks of a common size $s$ from the indicated list.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & $r$ & Tuples & $s$ & Subsets tested at $k$ & $\gamma$ \\
+\midrule
+21 & 7 & 2 & 3 & $1{,}330$ & $4/5$ \\
+22 & 7 & 1 & 3 & $1{,}540$ & $4/5$ \\
+23 & $5,6$ & $9+1$ & $4,5$ & $8{,}855+33{,}649$ & $8/11$ \\
+24 & $5,6$ & $6+1$ & $4,5$ & $10{,}626+42{,}504$ & $8/11$ \\
+25 & 5 & 2 & 5 & $53{,}130$ & $5/7$ \\
+26 & 5 & 1 & 5 & $65{,}780$ & $2/3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For each fixed $(k,s)$ the two Python verifiers enumerate every $s$-subset. They reject a zero column, divide each column by the gcd of its entries and choose the sign making its first nonzero entry positive. All normalized columns within each family are distinct. Rank one would force the two equal-size blocks to give identical normalized columns, a contradiction. These $217{,}414$ tests suffice without comparing different sizes. Lean checks the rank inequalities with the eight exceptions marked, proves the repeated-size implications from the stated support condition and checks the $(21,3)$ family in full.
+
+The same arithmetic gives $8/9$ at $k=19,20$ and $2/3$ at $k=27,\ldots,31$ directly. We use $1$ at $k=17,18$ and the separate endpoint construction of~\cite[Proposition~7.3]{zach2026} at $k=32$.
 
 \begin{table}[t]
 \centering\scriptsize
@@ -317,25 +341,25 @@ The directory \texttt{lean/} contains a standalone, zero-Mathlib Lean~4.35.0 sui
 \item \texttt{CentralBinomial.lean}: Inductive proof of Theorem~\ref{thm:central-binom} for all $m \in \mathbb{N}$ plus exact polynomial evaluation of Table~\ref{tab:cascade-norms}.
 \item \texttt{BezoutAndSplitting.lean} \& \texttt{BezoutData.lean}: All $9$ exact integer B\'ezout identities in $\Z[z]$, the universal integer dual contradiction principle, and the $D=4$ $M=144$ decoupling lemma.
 \item \texttt{PeelingCerts.lean}: Exhaustive kernel verification of all $718$ exact integer dual vectors across Table~\ref{tab:peeling-summary}.
-\item \texttt{UnequalCerts.lean}: Exhaustive kernel verification of all $24$ unequal-interval word tables ($k=10..12$ at $D=4$, $k=14..23$ at $D=4$, $k=15..25$ at $D=2$), the $D=16$ zero-computation bound of Theorem~\ref{thm:main-bounds} for all $k=19..31$, and all $1{,}330$ normalized $\df^{17}$ rays at $k=21$ via a shallow $5$-bit binary trie.
+\item \texttt{UnequalCerts.lean}: Exhaustive kernel verification of all $24$ unequal-interval word tables ($k=10..12$ at $D=4$, $k=14..23$ at $D=4$, $k=15..25$ at $D=2$), the $D=16$ rank arithmetic and conditional block-size lemmas for $k=19..31$, and all $1{,}330$ normalized $\df^{17}$ rays at $k=21$ via a shallow $5$-bit binary trie.
 \item \texttt{MainBounds.lean}, \texttt{NonVacuity.lean}, and \texttt{AdversarialTests.lean}: Exact $10$-term range-reduced rational $\operatorname{atanh}$ certification of all $23$ upper bounds $C_{10}\dots C_{32}$, constructive non-vacuity witnesses, and kernel-proved refutations of over-tight bounds ($\neg(C_{32} < 9.837)$ and $\neg(C_{16} < 5.469)$).
 \end{itemize}
 
 \begin{sloppypar}
-Audit via \texttt{lake env lean -DwarningAsError=true VerifyAxioms.lean} establishes exact per-declaration axiom dependencies: \texttt{t6\_\allowbreak strict\_\allowbreak world\_\allowbreak record\_\allowbreak dominance}, \texttt{concrete\_\allowbreak cyclotomic\_\allowbreak l1\_\allowbreak cascade\_\allowbreak exact}, and \texttt{strict\_\allowbreak dominance\_\allowbreak over\_\allowbreak all\_\allowbreak prior\_\allowbreak records} depend on \textbf{zero axioms} (\texttt{[]}); \texttt{t1}, \texttt{t5}, \texttt{universal\_\allowbreak central\_\allowbreak binomial\_\allowbreak period2}, \texttt{all\_\allowbreak tier4\_\allowbreak bounds\_\allowbreak k10\_16\_\allowbreak certified}, and \texttt{all\_\allowbreak tier5\_\allowbreak bounds\_\allowbreak k17\_32\_\allowbreak certified} depend strictly on \texttt{[propext, Quot.sound]} (zero \texttt{Classical.choice}); and \texttt{t2}, \texttt{t3}, \texttt{t4} depend only on the standard Lean~4 axiom triple \texttt{[propext, Classical.choice, Quot.sound]}. The compiled \texttt{PalomarSolution} module is independently checked across three Lean checker invocations (\texttt{lean}, \texttt{leanchecker --fresh}, \texttt{leanchecker-\allowbreak paranoid --fresh}) and three independent export-format checkers (\texttt{con-leche}, \texttt{con-ron}, and the Rust \texttt{nanoda\_bin} typechecker), together with a live \texttt{sorry}-injection tamper test confirmed rejected (passing \texttt{leanchecker --fresh} in $136.2\text{s}$, \texttt{leanchecker-\allowbreak paranoid --fresh} in $174.7\text{s}$, \texttt{con-leche} in $19.2\text{s}$, \texttt{con-ron} in $11.9\text{s}$, and Rust \texttt{nanoda\_bin} over $2{,}335$ exported declarations in $31.9\text{s}$, with \texttt{sorry}-injection rejected in $0.89\text{s}$).
+Audit via \texttt{lake env lean -DwarningAsError=true VerifyAxioms.lean} establishes exact per-declaration axiom dependencies: \texttt{t6\_\allowbreak strict\_\allowbreak world\_\allowbreak record\_\allowbreak dominance}, \texttt{concrete\_\allowbreak cyclotomic\_\allowbreak l1\_\allowbreak cascade\_\allowbreak exact}, and \texttt{strict\_\allowbreak dominance\_\allowbreak over\_\allowbreak all\_\allowbreak prior\_\allowbreak records} depend on \textbf{zero axioms} (\texttt{[]}); \texttt{t1}, \texttt{t5}, \texttt{universal\_\allowbreak central\_\allowbreak binomial\_\allowbreak period2}, \texttt{all\_\allowbreak tier4\_\allowbreak bounds\_\allowbreak k10\_16\_\allowbreak certified}, and \texttt{all\_\allowbreak tier5\_\allowbreak bounds\_\allowbreak k17\_32\_\allowbreak certified} depend strictly on \texttt{[propext, Quot.sound]} (zero \texttt{Classical.choice}); and \texttt{t2}, \texttt{t3}, \texttt{t4} depend only on the standard Lean~4 axiom triple \texttt{[propext, Classical.choice, Quot.sound]}. The independent export-checker audit in the repository covers the December 16 version. The correction was checked with the Lean build and strict axiom audit.
 \end{sloppypar}
 
 \subsection{Dual Zero-Shared-Code Zero-Float Python Verifiers}
 Independently of Lean~4, two zero-shared-code pure-stdlib Python scripts using strictly exact \texttt{int} and \texttt{fractions.Fraction} (zero floating-point operations) verify the entire artifact \texttt{witness\_cyclotomic\_cascade.json}:
 \begin{enumerate}
-\item \texttt{verify.py --controls} ($10.19\text{s}$): checks all $9$ B\'ezout identities, $718$ peeling and mixed-period-$6$ duals via basis orthogonality, all $1{,}914$ primitive orbits of $D=2$ period exclusion up to $11/24$ ($p=4,6..10$ at $k=14$; $p=11$ at $k=15$), all $24$ unequal-interval word tables, all $129{,}095$ $\df^{17}$ rays ($k \in \{21,23,25,26\}$), and all $23$ $C_k$ bounds via $18$-term rational $\operatorname{atanh}$, rejecting $6/6$ adversarial negative controls.
-\item \texttt{verify\_independent.py --controls} ($16.25\text{s}$): uses completely independent algorithms---exact polynomial long division $Q_{S\setminus\{p\}}(z) \mid \sum w_i z^i$ in $\Z[z]$ for dual orthogonality, direct Newton-basis generation for unequal intervals, explicit $17$-fold finite differencing for all $129{,}095$ rays, and exact big-integer repeated-squaring ceiling arithmetic for $\lgb$---rejecting $6/6$ independent blind negative controls.
+\item \texttt{verify.py --controls}: checks all $9$ B\'ezout identities, $718$ peeling and mixed-period-$6$ duals via basis orthogonality, all $1{,}914$ primitive orbits of $D=2$ period exclusion up to $11/24$ ($p=4,6..10$ at $k=14$; $p=11$ at $k=15$), all $24$ unequal-interval word tables, all $217{,}414$ $\df^{17}$ rays ($k \in \{21,22,23,24,25,26\}$), and all $23$ $C_k$ bounds via $18$-term rational $\operatorname{atanh}$, rejecting $6/6$ adversarial negative controls.
+\item \texttt{verify\_independent.py --controls} uses polynomial division in $\Z[z]$ to test dual orthogonality. It generates words in the Newton basis, takes $17$ successive differences for each of the $217{,}414$ indicators and bounds $\lgb$ by integer repeated squaring. It rejects all six negative controls.
 \end{enumerate}
 
 \subsection{Honest Scope Boundaries and AI-Assistance Disclosure}
-The analytic Rankin composition framework~\cite{rankin,obryant2011,zach2026} (specifically Lemma~\ref{lem:bin-general}, the digit-transfer step, the linear-test Stage-1 inputs $\rho_1 \in \{4/5, 49/60, 5/6, 17/20\}$ from~\cite{zach2026}, and the even-endpoint graph construction $\gamma_{2D,D} = 1/2$) is established by standard mathematical proof in Section~\ref{sec:proofs} and~\cite{zach2026} rather than formalized end-to-end in Lean~4. Similarly, the $1{,}914$-orbit $D=2$ exclusion up to $11/24$ and the three larger $\df^{17}$ ray checks ($k=23,25,26$) are certified by both zero-float Python verifiers rather than embedded in Lean~4, while the $k=21$ ray check ($1{,}330$ rays) and the entire Cyclotomic $L^1$ Spectral Cascade are directly kernel-checked in Lean~4.35.0.
+The analytic Rankin composition framework~\cite{rankin,obryant2011,zach2026} (specifically Lemma~\ref{lem:bin-general}, the digit-transfer step, the linear-test Stage-1 inputs $\rho_1 \in \{4/5, 49/60, 5/6, 17/20\}$ from~\cite{zach2026}, and the even-endpoint graph construction $\gamma_{2D,D} = 1/2$) is established by standard mathematical proof in Section~\ref{sec:proofs} and~\cite{zach2026} rather than formalized end-to-end in Lean~4. Both Python verifiers check the $1{,}914$ orbits for $D=2$ and all eight direction families. Seven direction families and the orbit enumeration remain outside the Lean verification.
 
-\emph{AI-Assistance Disclosure:} AI coding and theorem-proving assistants were used during exploratory linear-programming searches, Lean~4 script generation, and LaTeX drafting. Every mathematical proof, exact rational certificate, Python verifier, and Lean~4 theorem statement was audited directly by the author and independently verified by deterministic computer-checked proofs. This manuscript is an unrefereed preprint and has not undergone formal journal peer review. Erd\H{o}s Problem \#142 remains open.
+\emph{AI-Assistance Disclosure:} AI coding and theorem-proving assistants were used during exploratory linear-programming searches, Lean~4 script generation, and LaTeX drafting. This manuscript is an unrefereed preprint and has not undergone formal journal peer review. Erd\H{o}s Problem \#142 remains open.
 
 {\raggedright
 \begin{thebibliography}{9}
